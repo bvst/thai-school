@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2f8f46">
+<title>เจ้าทุยกับงานวัด</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game" aria-label="แผนที่หมู่บ้าน"></canvas>
+
+<header id="hud">
+  <div class="pill"><canvas id="lant" width="36" height="44" aria-hidden="true"></canvas><b id="count">0 / 9</b></div>
+  <p id="obj" role="status" aria-live="polite"></p>
+  <button class="btn small" id="langBtn" type="button">English</button>
+  <button class="btn small" id="menuBtn" type="button">ภารกิจ</button>
+</header>
+
+<p id="toast" role="status" hidden></p>
+
+<section id="dlg" hidden aria-live="polite">
+  <div class="speaker">
+    <canvas id="face" width="80" height="80" aria-hidden="true"></canvas>
+    <div class="words">
+      <b id="who"></b>
+      <p id="txt"></p>
+      <p id="gloss" hidden></p>
+      <button class="btn small" id="hear" type="button" hidden></button>
+    </div>
+  </div>
+  <p id="note" hidden></p>
+  <div id="opts"></div>
+</section>
+
+<section id="menu" class="sheet" hidden></section>
+<section id="title" class="sheet" hidden></section>
+<noscript><p style="padding:1rem;background:#fff">กรุณาเปิดใช้งาน JavaScript · Please turn on JavaScript.</p></noscript>
+
+<script src="js/audio.js"></script>
+<script src="js/world.js"></script>
+<script src="js/quests.js"></script>
+<script src="js/art.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
