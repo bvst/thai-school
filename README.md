@@ -39,6 +39,7 @@ No build step and no dependencies: plain HTML, CSS and JavaScript.
 ```
 npm start   # serve on http://localhost:8000
 npm test    # check every activity and level produces valid questions
+npm run review   # rebuild review.html, a one-page checklist of all content for a teacher to check
 ```
 
 - `js/data.js` – words, letters, sentences (add content here)
