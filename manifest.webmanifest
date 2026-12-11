@@ -1,0 +1,12 @@
+{
+  "name": "เรียนสนุก · Rian Sanuk",
+  "short_name": "เรียนสนุก",
+  "description": "ฝึกภาษาไทย คณิตศาสตร์ และภาษาอังกฤษ สำหรับนักเรียน ป.1–ป.6 ใช้ได้โดยไม่ต้องมีอินเทอร์เน็ต",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff9ec",
+  "theme_color": "#f08c00",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

@@ -1,0 +1,97 @@
+const test = require('node:test');
+const assert = require('node:assert');
+const D = require('../js/data.js');
+const Q = require('../js/questions.js');
+
+// Small seeded generator so failures can be reproduced.
+function seeded(seed) {
+  let s = seed >>> 0;
+  return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+}
+
+function evalShow(show) {
+  const m = show.match(/^(\d+) ([+−×÷]) (\d+)$/);
+  if (!m) return null;
+  const a = +m[1], b = +m[3];
+  return { '+': a + b, '−': a - b, '×': a * b, '÷': a / b }[m[2]];
+}
+
+for (const act of Q.ACTIVITIES) {
+  act.levels.forEach((lvl, i) => {
+    const level = i + 1;
+    test(`${act.id} level ${level} makes valid rounds`, () => {
+      for (let seed = 1; seed <= 40; seed++) {
+        const round = Q.makeRound(act.id, level, seeded(seed));
+        assert.strictEqual(round.length, Q.ROUND_SIZE);
+        for (const q of round) {
+          assert.ok(q.prompt.th && q.prompt.en, 'prompt in both languages');
+          if (q.kind === 'spell') {
+            assert.strictEqual(q.letters.slice().sort().join(''), q.word.split('').sort().join(''));
+            assert.notStrictEqual(q.letters.join(''), q.word, 'letters must be mixed up');
+            continue;
+          }
+          assert.ok(q.choices.length >= 2, 'at least two choices');
+          assert.strictEqual(new Set(q.choices).size, q.choices.length, `unique choices: ${q.choices}`);
+          assert.ok(q.answer >= 0 && q.answer < q.choices.length, 'answer is one of the choices');
+          if (act.subject === 'math' && act.id !== 'm-compare' && act.id !== 'm-count') {
+            assert.strictEqual(String(evalShow(q.show)), q.choices[q.answer], `${q.show}`);
+          }
+        }
+        if (act.id.startsWith('m-') && act.id !== 'm-compare' && level > 1) {
+          assert.strictEqual(new Set(round.map(q => q.key)).size, round.length, 'no repeated questions');
+        }
+      }
+    });
+    test(`${act.id} level ${level} has a sensible grade range`, () => {
+      assert.ok(lvl.g[0] >= 1 && lvl.g[1] <= 6 && lvl.g[0] <= lvl.g[1]);
+    });
+  });
+}
+
+test('compare questions have the right sign', () => {
+  for (let level = 1; level <= 4; level++) {
+    for (const q of Q.makeRound('m-compare', level, seeded(level), 200)) {
+      const [l, r] = q.show.split('▢').map(s => {
+        s = s.trim();
+        if (s.includes('/')) { const [n, d] = s.split('/'); return n / d; }
+        return parseFloat(s);
+      });
+      const want = Math.abs(l - r) < 1e-9 ? '=' : l > r ? '>' : '<';
+      assert.strictEqual(q.choices[q.answer], want, q.show);
+    }
+  }
+});
+
+test('counting shows the right number of pictures', () => {
+  for (const q of Q.makeRound('m-count', 2, seeded(7))) {
+    assert.strictEqual(String(Array.from(q.show).length), q.choices[q.answer]);
+  }
+});
+
+test('helpers', () => {
+  assert.strictEqual(Q.toThaiNum(1059), '๑๐๕๙');
+  assert.strictEqual(Q.numWord(11), 'eleven');
+  assert.strictEqual(Q.numWord(40), 'forty');
+  assert.strictEqual(Q.numWord(99), 'ninety-nine');
+  assert.strictEqual(Q.numWord(100), 'one hundred');
+  assert.deepStrictEqual([10, 9, 8, 7, 6, 5, 4].map(s => Q.stars(s, 10)), [3, 3, 2, 2, 1, 1, 0]);
+});
+
+test('recommended level follows the grade', () => {
+  assert.strictEqual(Q.recommendedLevel(Q.byId['m-add'], 1), 1);
+  assert.strictEqual(Q.recommendedLevel(Q.byId['m-add'], 6), 4);
+  assert.strictEqual(Q.recommendedLevel(Q.byId['m-mul'], 1), 1);
+  assert.strictEqual(Q.recommendedLevel(Q.byId['en-grammar'], 6), 2);
+});
+
+test('content has no duplicates', () => {
+  assert.strictEqual(D.CONSONANTS.length, 44);
+  assert.strictEqual(new Set(D.CONSONANTS.map(c => c[0])).size, 44);
+  assert.strictEqual(new Set(D.WORDS.map(w => w.en)).size, D.WORDS.length);
+  assert.strictEqual(new Set(D.WORDS.map(w => w.e)).size, D.WORDS.length);
+  for (const [good, bad] of D.SPELLING) assert.notStrictEqual(good, bad);
+  for (const s of D.TH_SENTENCES.concat(D.EN_SENTENCES)) {
+    assert.ok(s[0].includes('___'));
+    assert.strictEqual(new Set(s.slice(1)).size, s.length - 1);
+  }
+});
