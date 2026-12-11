@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "start": "python3 -m http.server 8000",
+    "review": "node tools/build-review.js",
     "test": "node --test tests/*.test.js"
   }
 }
