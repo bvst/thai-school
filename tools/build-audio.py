@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Records every word and sentence the app can say, so speech works offline.
 
-English: Piper (open source, runs on this computer) with the en_GB "cori" voice (CC BY 4.0).
+English: Piper (open source, runs on this computer) with the en_US "libritts_r" voice (CC BY 4.0).
 Thai:    Google Translate's free text-to-speech service, through the gTTS package (needs internet).
 
 Setup:   pip install piper-tts gTTS      (ffmpeg and node must be installed)
-         download en_GB-cori-high.onnx and .onnx.json from huggingface.co/rhasspy/piper-voices
-Run:     python tools/build-audio.py path/to/en_GB-cori-high.onnx
+         download en_US-libritts_r-medium.onnx and .onnx.json from huggingface.co/rhasspy/piper-voices
+Run:     python tools/build-audio.py path/to/en_US-libritts_r-medium.onnx
 Clips that already exist are kept, so after adding content only the new ones are recorded.
 """
-import hashlib, json, os, subprocess, sys, tempfile, time, wave
+import hashlib, json, os, re, subprocess, sys, tempfile, time, wave
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'audio')
@@ -19,9 +19,11 @@ def speech_list():
     return json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT))
 
 def to_mp3(src, dst):
-    # Trim silence at both ends, leave a short lead-in, even out loudness, small mono MP3.
-    trim = 'silenceremove=start_periods=1:start_threshold=-45dB:start_silence=0.05'
-    af = f'{trim},areverse,{trim},areverse,loudnorm=I=-18:TP=-2,adelay=60,apad=pad_dur=0.15'
+    # Trim silence at both ends, leave a short lead-in, bring the peak to the same level, small mono MP3.
+    probe = subprocess.run(['ffmpeg', '-i', src, '-af', 'volumedetect', '-f', 'null', '-'], capture_output=True, text=True).stderr
+    peak = float(re.search(r'max_volume: (-?[\d.]+) dB', probe).group(1))
+    trim = 'silenceremove=start_periods=1:start_threshold=-50dB:start_silence=0.08'
+    af = f'volume={-2.0 - peak:.1f}dB,{trim},areverse,{trim},areverse,adelay=60,apad=pad_dur=0.15'
     subprocess.check_call(['ffmpeg', '-v', 'error', '-y', '-i', src, '-af', af, '-ac', '1', '-ar', '24000',
                            '-codec:a', 'libmp3lame', '-b:a', '40k', dst])
 
@@ -31,7 +33,7 @@ def main():
     manifest, made = {}, 0
     for it in items:
         lang, text, tts = it['lang'], it['text'], it['tts']
-        name = hashlib.sha1((lang + '|' + tts).encode('utf-8')).hexdigest()[:12] + '.mp3'
+        name = hashlib.sha1((lang + '|v2|' + tts).encode('utf-8')).hexdigest()[:12] + '.mp3'
         rel = f'audio/{lang}/{name}'
         dst = os.path.join(ROOT, rel)
         manifest[lang + '|' + text] = rel
@@ -43,10 +45,12 @@ def main():
                 if voice is None:
                     from piper import PiperVoice, SynthesisConfig
                     voice = PiperVoice.load(sys.argv[1])
-                    cfg = SynthesisConfig(length_scale=1.2)  # a little slower, for learners
+                    cfg = SynthesisConfig(length_scale=1.25)  # a little slower, for learners
                 raw = os.path.join(tmp, 'a.wav')
+                # The voice is only reliable on single words when they look like a sentence: "Egg."
+                spoken = tts[0].upper() + tts[1:] + ('' if tts[-1] in '.?!' else '.')
                 with wave.open(raw, 'wb') as w:
-                    voice.synthesize_wav(tts, w, syn_config=cfg)
+                    voice.synthesize_wav(spoken, w, syn_config=cfg)
             else:
                 from gtts import gTTS
                 raw = os.path.join(tmp, 'a.mp3')
