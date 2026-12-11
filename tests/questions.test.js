@@ -2,6 +2,10 @@ const test = require('node:test');
 const assert = require('node:assert');
 const D = require('../js/data.js');
 const Q = require('../js/questions.js');
+const Y = require('../js/symbols.js');
+const AUDIO = require('../js/audio.js');
+const fs = require('fs');
+const path = require('path');
 
 // Small seeded generator so failures can be reproduced.
 function seeded(seed) {
@@ -25,6 +29,8 @@ for (const act of Q.ACTIVITIES) {
         assert.strictEqual(round.length, Q.ROUND_SIZE);
         for (const q of round) {
           assert.ok(q.prompt.th && q.prompt.en, 'prompt in both languages');
+          if (q.showKind === 'symbol' || q.showKind === 'count') assert.ok(Y.has(q.show), `picture exists: ${q.show}`);
+          if (q.say) assert.ok(AUDIO[q.say.lang.slice(0, 2) + '|' + q.say.text], `voice clip exists: ${q.say.text}`);
           if (q.kind === 'spell') {
             assert.strictEqual(q.letters.slice().sort().join(''), q.word.split('').sort().join(''));
             assert.notStrictEqual(q.letters.join(''), q.word, 'letters must be mixed up');
@@ -32,6 +38,7 @@ for (const act of Q.ACTIVITIES) {
           }
           assert.ok(q.choices.length >= 2, 'at least two choices');
           assert.strictEqual(new Set(q.choices).size, q.choices.length, `unique choices: ${q.choices}`);
+          if (q.choiceKind === 'symbol') q.choices.forEach(c => assert.ok(Y.has(c), `picture exists: ${c}`));
           assert.ok(q.answer >= 0 && q.answer < q.choices.length, 'answer is one of the choices');
           if (act.subject === 'math' && act.id !== 'm-compare' && act.id !== 'm-count') {
             assert.strictEqual(String(evalShow(q.show)), q.choices[q.answer], `${q.show}`);
@@ -64,7 +71,7 @@ test('compare questions have the right sign', () => {
 
 test('counting shows the right number of pictures', () => {
   for (const q of Q.makeRound('m-count', 2, seeded(7))) {
-    assert.strictEqual(String(Array.from(q.show).length), q.choices[q.answer]);
+    assert.strictEqual(String(q.count), q.choices[q.answer]);
   }
 });
 
@@ -88,10 +95,35 @@ test('content has no duplicates', () => {
   assert.strictEqual(D.CONSONANTS.length, 44);
   assert.strictEqual(new Set(D.CONSONANTS.map(c => c[0])).size, 44);
   assert.strictEqual(new Set(D.WORDS.map(w => w.en)).size, D.WORDS.length);
-  assert.strictEqual(new Set(D.WORDS.map(w => w.e)).size, D.WORDS.length);
+  for (const w of D.WORDS) assert.ok(Y.has(w.id), `picture for ${w.id}`);
+  for (const c of D.CONSONANTS) assert.ok(D.CONSONANT_SOUNDS[c[0]], `sound for ${c[0]}`);
   for (const [good, bad] of D.SPELLING) assert.notStrictEqual(good, bad);
   for (const s of D.TH_SENTENCES.concat(D.EN_SENTENCES)) {
     assert.ok(s[0].includes('___'));
     assert.strictEqual(new Set(s.slice(1)).size, s.length - 1);
+  }
+});
+
+test('every voice clip is listed and on disk, and English is spoken when it should be', () => {
+  for (const it of Q.allSpeech()) {
+    const file = AUDIO[it.lang + '|' + it.text];
+    assert.ok(file, `clip listed: ${it.text}`);
+    assert.ok(fs.statSync(path.join(__dirname, '..', file)).size > 1000, `clip on disk: ${file}`);
+  }
+  // Hearing the finished sentence would give the grammar answer away, so it is said after answering.
+  for (const q of Q.makeRound('en-grammar', 2, seeded(3))) assert.strictEqual(q.sayWhen, 'answer');
+  for (const id of ['en-abc', 'en-vocab', 'en-numbers', 'en-spell']) {
+    for (const q of Q.makeRound(id, 1, seeded(3))) assert.strictEqual(q.sayWhen, 'ask');
+  }
+});
+
+test('no device emoji are left in the app', () => {
+  const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F]/u;
+  for (const f of ['js/data.js', 'js/questions.js', 'js/i18n.js', 'js/app.js', 'js/store.js', 'index.html']) {
+    const lines = fs.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n');
+    lines.forEach((line, i) => {
+      if (f === 'js/store.js' && line.includes("': '")) return; // the table that converts old emoji avatars
+      assert.ok(!emoji.test(line), `${f}:${i + 1} ${line.trim()}`);
+    });
   }
 });

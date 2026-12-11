@@ -18,7 +18,9 @@ It needs no internet, no accounts and no installation, and runs on phones, table
 - Rounds of 10 questions, up to 3 stars per level.
 - Many pupils can share one device: each picks their own name and picture.
 - Thai / English interface switch on every screen.
-- "Listen" button reads words aloud where the device has a Thai or English voice.
+- Recorded voices for every Thai and English word, letter and sentence (365 clips, 3 MB) ship with the app, so speech works offline.
+- English is spoken automatically when a question appears, so pupils always hear the word. Grammar sentences are spoken after answering, because hearing them first would give the answer away. The speaker button in the top bar turns this off.
+- All pictures are our own drawings (`js/symbols.js`), not the device's emoji, so they look the same on every phone and PC.
 - Teacher page: stars and rounds per pupil, and a CSV download for spreadsheets.
 - All progress stays in the browser on that device (`localStorage`). Nothing is sent anywhere.
 
@@ -38,13 +40,29 @@ No build step and no dependencies: plain HTML, CSS and JavaScript.
 
 ```
 npm start   # serve on http://localhost:8000
-npm test    # check every activity and level produces valid questions
+npm test    # check every activity and level produces valid questions, pictures and voice clips
 npm run review   # rebuild review.html, a one-page checklist of all content for a teacher to check
 ```
 
 - `js/data.js` – words, letters, sentences (add content here)
+- `js/symbols.js` – every picture, drawn as SVG; a new picture word needs a drawing here with the English word as its id
+- `audio/` and `js/audio.js` – recorded voice clips and their index, made by `tools/build-audio.py`
 - `js/questions.js` – question generators and the list of activities and levels
 - `js/i18n.js` – interface text in Thai and English
 - `js/store.js` – pupils and results
 - `js/app.js` – screens
 - `sw.js` – offline cache (change `CACHE` when you publish a new version)
+
+## Voices
+
+After adding words or sentences, run `python tools/build-audio.py path/to/en_GB-cori-high.onnx` (setup is described at the
+top of that file). It records only the clips that are missing.
+
+- **English:** [Piper](https://github.com/OHF-Voice/piper1-gpl), a free open-source speech engine that runs on your own
+  computer, with the British English voice "cori" (trained on the Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA, CC BY 4.0).
+- **Thai:** Google Translate's free text-to-speech service, through the [gTTS](https://github.com/pndurette/gTTS) package.
+  This is an unofficial use of that service with no stated licence for the recordings. For wider distribution, replace the
+  Thai clips with a teacher's own recordings or a voice with a clear licence: put MP3 files in `audio/th/` under the names
+  listed in `js/audio.js`.
+
+If a clip is missing, the app falls back to the device's own voice when it has one.

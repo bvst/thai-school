@@ -2,6 +2,14 @@
 (function (root) {
   'use strict';
 
+  // How each consonant is said aloud before its name word ("กอ ไก่", "ขอ ไข่" ...).
+  var CONSONANT_SOUNDS = {
+    'ก': 'กอ', 'ข': 'ขอ', 'ฃ': 'ขอ', 'ค': 'คอ', 'ฅ': 'คอ', 'ฆ': 'คอ', 'ง': 'งอ', 'จ': 'จอ', 'ฉ': 'ฉอ', 'ช': 'ชอ', 'ซ': 'ซอ',
+    'ฌ': 'ชอ', 'ญ': 'ยอ', 'ฎ': 'ดอ', 'ฏ': 'ตอ', 'ฐ': 'ถอ', 'ฑ': 'ทอ', 'ฒ': 'ทอ', 'ณ': 'นอ', 'ด': 'ดอ', 'ต': 'ตอ', 'ถ': 'ถอ',
+    'ท': 'ทอ', 'ธ': 'ทอ', 'น': 'นอ', 'บ': 'บอ', 'ป': 'ปอ', 'ผ': 'ผอ', 'ฝ': 'ฝอ', 'พ': 'พอ', 'ฟ': 'ฟอ', 'ภ': 'พอ', 'ม': 'มอ',
+    'ย': 'ยอ', 'ร': 'รอ', 'ล': 'ลอ', 'ว': 'วอ', 'ศ': 'สอ', 'ษ': 'สอ', 'ส': 'สอ', 'ห': 'หอ', 'ฬ': 'ลอ', 'อ': 'ออ', 'ฮ': 'ฮอ'
+  };
+
   // 44 Thai consonants with their traditional name words.
   var CONSONANTS = [
     ['ก', 'ไก่'], ['ข', 'ไข่'], ['ฃ', 'ขวด'], ['ค', 'ควาย'], ['ฅ', 'คน'], ['ฆ', 'ระฆัง'],
@@ -14,31 +22,31 @@
     ['อ', 'อ่าง'], ['ฮ', 'นกฮูก']
   ];
 
-  // Picture words: [emoji, Thai, English, difficulty 1-2].
-  // Only long-established emoji are used so old phones can show them.
+  // Picture words: [Thai, English, difficulty 1-2].
+  // The English word is also the id of the picture in js/symbols.js.
   var WORDS = [
-    ['🐱', 'แมว', 'cat', 1], ['🐶', 'หมา', 'dog', 1], ['🐷', 'หมู', 'pig', 1],
-    ['🐮', 'วัว', 'cow', 1], ['🐦', 'นก', 'bird', 1], ['🐟', 'ปลา', 'fish', 1],
-    ['🐔', 'ไก่', 'hen', 1], ['🐍', 'งู', 'snake', 1], ['🐴', 'ม้า', 'horse', 1],
-    ['🐜', 'มด', 'ant', 1], ['🐭', 'หนู', 'mouse', 1], ['🐝', 'ผึ้ง', 'bee', 1],
-    ['✋', 'มือ', 'hand', 1], ['👀', 'ตา', 'eyes', 1], ['👂', 'หู', 'ear', 1],
-    ['🏠', 'บ้าน', 'house', 1], ['🚗', 'รถยนต์', 'car', 1], ['⛵', 'เรือ', 'boat', 1],
-    ['☔', 'ฝน', 'rain', 1], ['⭐', 'ดาว', 'star', 1], ['🔥', 'ไฟ', 'fire', 1],
-    ['💧', 'น้ำ', 'water', 1], ['🍳', 'ไข่', 'egg', 1], ['🍚', 'ข้าว', 'rice', 1],
-    ['🍎', 'แอปเปิล', 'apple', 1], ['🍌', 'กล้วย', 'banana', 1], ['⚽', 'ลูกบอล', 'ball', 1],
-    ['🎒', 'กระเป๋า', 'bag', 1], ['🔑', 'กุญแจ', 'key', 1], ['🎩', 'หมวก', 'hat', 1],
+    ['แมว', 'cat', 1], ['หมา', 'dog', 1], ['หมู', 'pig', 1],
+    ['วัว', 'cow', 1], ['นก', 'bird', 1], ['ปลา', 'fish', 1],
+    ['ไก่', 'hen', 1], ['งู', 'snake', 1], ['ม้า', 'horse', 1],
+    ['มด', 'ant', 1], ['หนู', 'mouse', 1], ['ผึ้ง', 'bee', 1],
+    ['มือ', 'hand', 1], ['ตา', 'eyes', 1], ['หู', 'ear', 1],
+    ['บ้าน', 'house', 1], ['รถยนต์', 'car', 1], ['เรือ', 'boat', 1],
+    ['ฝน', 'rain', 1], ['ดาว', 'star', 1], ['ไฟ', 'fire', 1],
+    ['น้ำ', 'water', 1], ['ไข่', 'egg', 1], ['ข้าว', 'rice', 1],
+    ['แอปเปิล', 'apple', 1], ['กล้วย', 'banana', 1], ['ลูกบอล', 'ball', 1],
+    ['กระเป๋า', 'bag', 1], ['กุญแจ', 'key', 1], ['หมวก', 'hat', 1],
 
-    ['🐘', 'ช้าง', 'elephant', 2], ['🐵', 'ลิง', 'monkey', 2], ['🐯', 'เสือ', 'tiger', 2],
-    ['🐸', 'กบ', 'frog', 2], ['🐢', 'เต่า', 'turtle', 2], ['🐰', 'กระต่าย', 'rabbit', 2],
-    ['🐻', 'หมี', 'bear', 2], ['👃', 'จมูก', 'nose', 2], ['👄', 'ปาก', 'mouth', 2],
-    ['🍊', 'ส้ม', 'orange', 2], ['🍇', 'องุ่น', 'grapes', 2], ['🍉', 'แตงโม', 'watermelon', 2],
-    ['🍍', 'สับปะรด', 'pineapple', 2], ['🍞', 'ขนมปัง', 'bread', 2], ['📖', 'หนังสือ', 'book', 2],
-    ['✏️', 'ดินสอ', 'pencil', 2], ['🏫', 'โรงเรียน', 'school', 2], ['🚌', 'รถประจำทาง', 'bus', 2],
-    ['🚲', 'จักรยาน', 'bike', 2], ['🚂', 'รถไฟ', 'train', 2], ['✈️', 'เครื่องบิน', 'plane', 2],
-    ['☀️', 'พระอาทิตย์', 'sun', 2], ['🌙', 'พระจันทร์', 'moon', 2], ['🌳', 'ต้นไม้', 'tree', 2],
-    ['🌸', 'ดอกไม้', 'flower', 2], ['⏰', 'นาฬิกา', 'clock', 2], ['👟', 'รองเท้า', 'shoe', 2],
-    ['👕', 'เสื้อ', 'shirt', 2], ['📱', 'โทรศัพท์', 'phone', 2], ['🌂', 'ร่ม', 'umbrella', 2]
-  ].map(function (w) { return { e: w[0], th: w[1], en: w[2], g: w[3] }; });
+    ['ช้าง', 'elephant', 2], ['ลิง', 'monkey', 2], ['เสือ', 'tiger', 2],
+    ['กบ', 'frog', 2], ['เต่า', 'turtle', 2], ['กระต่าย', 'rabbit', 2],
+    ['หมี', 'bear', 2], ['จมูก', 'nose', 2], ['ปาก', 'mouth', 2],
+    ['ส้ม', 'orange', 2], ['องุ่น', 'grapes', 2], ['แตงโม', 'watermelon', 2],
+    ['สับปะรด', 'pineapple', 2], ['ขนมปัง', 'bread', 2], ['หนังสือ', 'book', 2],
+    ['ดินสอ', 'pencil', 2], ['โรงเรียน', 'school', 2], ['รถประจำทาง', 'bus', 2],
+    ['จักรยาน', 'bike', 2], ['รถไฟ', 'train', 2], ['เครื่องบิน', 'plane', 2],
+    ['พระอาทิตย์', 'sun', 2], ['พระจันทร์', 'moon', 2], ['ต้นไม้', 'tree', 2],
+    ['ดอกไม้', 'flower', 2], ['นาฬิกา', 'clock', 2], ['รองเท้า', 'shoe', 2],
+    ['เสื้อ', 'shirt', 2], ['โทรศัพท์', 'phone', 2], ['ร่ม', 'umbrella', 2]
+  ].map(function (w) { return { id: w[1], th: w[0], en: w[1], g: w[2] }; });
 
   // Colours are drawn as swatches, not emoji.
   var COLORS = [
@@ -108,12 +116,12 @@
 
   var SUBJECTS = [
     { id: 'thai', icon: 'ก', name: { th: 'ภาษาไทย', en: 'Thai' } },
-    { id: 'math', icon: '➕', name: { th: 'คณิตศาสตร์', en: 'Maths' } },
+    { id: 'math', icon: '@maths', name: { th: 'คณิตศาสตร์', en: 'Maths' } },
     { id: 'english', icon: 'A', name: { th: 'ภาษาอังกฤษ', en: 'English' } }
   ];
 
   var data = {
-    CONSONANTS: CONSONANTS, WORDS: WORDS, COLORS: COLORS, SPELLING: SPELLING,
+    CONSONANTS: CONSONANTS, CONSONANT_SOUNDS: CONSONANT_SOUNDS, WORDS: WORDS, COLORS: COLORS, SPELLING: SPELLING,
     TH_SENTENCES: TH_SENTENCES, EN_SENTENCES: EN_SENTENCES, SUBJECTS: SUBJECTS
   };
   root.TS_DATA = data;

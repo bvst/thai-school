@@ -1,9 +1,10 @@
 /* Screens and game flow. */
 (function () {
   'use strict';
-  var D = TS_DATA, Q = TS_QUESTIONS, S = TS_STORE, I = TS_I18N;
+  var D = TS_DATA, Q = TS_QUESTIONS, S = TS_STORE, I = TS_I18N, Y = TS_SYMBOLS;
+  var CLIPS = window.TS_AUDIO || {}; // recorded voice clips, keyed "en|cat" or "th|ช้าง"
   var root = document.getElementById('app');
-  var AVATARS = ['🐱', '🐶', '🐵', '🐘', '🐯', '🐰', '🐸', '🐼', '🐷', '🐔', '🐢', '🐝'];
+  var AVATARS = ['cat', 'dog', 'monkey', 'elephant', 'tiger', 'rabbit', 'frog', 'bear', 'pig', 'hen', 'turtle', 'bee'];
   var canSpeak = 'speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
 
   var st = { screen: 'profiles', timer: 0 };
@@ -20,20 +21,61 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  function starStr(n) { return '★★★'.slice(0, n) + '☆☆☆'.slice(0, 3 - n); }
+  function sym(id, cls, label) { return Y.svg(id, cls, label); }
+  /** An icon is one of our pictures ("@book") or a short piece of text ("123"). */
+  function icon(x) { return x.charAt(0) === '@' ? sym(x.slice(1)) : '<span class="glyph">' + esc(x) + '</span>'; }
+  function avatar(a) { return Y.has(a) ? sym(a) : esc(a); }
+  function starStr(n) {
+    var h = '';
+    for (var i = 0; i < 3; i++) h += sym(i < n ? 'star' : 'star-off');
+    return h;
+  }
+  function starCount(n) { return sym('star') + ' ' + n; }
   function gradeLabel(g) { return t('gradeN', { n: g }); }
   function levelGrades(l) {
     return l.g[0] === l.g[1] ? gradeLabel(l.g[0]) : gradeLabel(l.g[0]) + '–' + l.g[1];
   }
-  function go(screen) { clearTimeout(st.timer); st.screen = screen; render(); window.scrollTo(0, 0); }
+  function go(screen) { clearTimeout(st.timer); hush(); st.screen = screen; render(); window.scrollTo(0, 0); }
 
-  function speak(say) {
-    if (!canSpeak || !say) return;
+  // ---------- voice ----------
+  // Recorded clips ship with the app, so speech works offline. The device voice is only a fallback.
+  var player = null;
+  function clipFor(say) { return say ? CLIPS[say.lang.slice(0, 2) + '|' + say.text] : null; }
+  function hasVoice(say) { return !!say && (!!clipFor(say) || canSpeak); }
+  function hush() {
+    try { if (player) { player.onended = player.onerror = null; player.pause(); } } catch (e) { /* ignore */ }
+    try { if (canSpeak) speechSynthesis.cancel(); } catch (e) { /* ignore */ }
+  }
+  function deviceSpeak(say, end) {
+    if (!canSpeak) { end(); return; }
     try {
       var u = new SpeechSynthesisUtterance(say.text);
-      u.lang = say.lang; u.rate = 0.85;
+      u.lang = say.lang; u.rate = 0.85; u.onend = end; u.onerror = end;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
-    } catch (e) { /* speech is optional */ }
+    } catch (e) { end(); }
+  }
+  /** Say something aloud; onEnd is called once, when it finishes or cannot play. */
+  function speak(say, onEnd) {
+    var done = false;
+    function end() { if (!done) { done = true; if (onEnd) onEnd(); } }
+    if (!say) { end(); return; }
+    hush();
+    var src = clipFor(say);
+    if (!src) { deviceSpeak(say, end); return; }
+    try {
+      player = player || new Audio();
+      player.onended = end;
+      player.onerror = function () { deviceSpeak(say, end); };
+      player.src = src;
+      var pr = player.play();
+      if (pr && pr.catch) pr.catch(end);
+    } catch (e) { end(); }
+  }
+  function isEnglish(q) { return !!q.say && q.say.lang.slice(0, 2) === 'en'; }
+  /** English is spoken as soon as a question appears, so pupils always hear the word. */
+  function presentQuestion() {
+    var q = st.round[st.qi];
+    if (S.data.sound && isEnglish(q) && q.sayWhen === 'ask') speak(q.say);
   }
 
   var audioCtx = null;
@@ -62,7 +104,7 @@
         : '<span class="brand">' + t('appName') + '</span>') +
       '<span class="spacer"></span>' +
       '<button class="btn ghost" data-a="sound" aria-label="' + t('sound') + '" aria-pressed="' + !!S.data.sound + '">' +
-      (S.data.sound ? '🔊' : '🔇') + '</button>' +
+      sym(S.data.sound ? 'speaker' : 'speaker-off') + '</button>' +
       '<button class="btn ghost" data-a="lang">' + (S.data.lang === 'th' ? 'English' : 'ภาษาไทย') + '</button>' +
       '</header>';
   }
@@ -71,11 +113,11 @@
     var h = header() + '<main><h1>' + t('who') + '</h1><p class="sub">' + t('tagline') + '</p><div class="grid">';
     S.data.pupils.forEach(function (p) {
       h += '<button class="card pupil" data-a="pick" data-id="' + p.id + '">' +
-        '<span class="avatar">' + p.avatar + '</span><b>' + esc(p.name) + '</b>' +
-        '<span class="muted">' + gradeLabel(p.grade) + ' · ★ ' + S.totals(p).stars + '</span></button>';
+        '<span class="avatar">' + avatar(p.avatar) + '</span><b>' + esc(p.name) + '</b>' +
+        '<span class="muted">' + gradeLabel(p.grade) + ' · ' + starCount(S.totals(p).stars) + '</span></button>';
     });
-    h += '<button class="card pupil add" data-a="go" data-to="add"><span class="avatar">＋</span><b>' + t('addPupil') + '</b></button>';
-    return h + '</div><p class="center"><button class="btn ghost" data-a="go" data-to="teacher">👩‍🏫 ' + t('teacher') + '</button></p></main>';
+    h += '<button class="card pupil add" data-a="go" data-to="add"><span class="avatar">' + sym('add') + '</span><b>' + t('addPupil') + '</b></button>';
+    return h + '</div><p class="center"><button class="btn ghost" data-a="go" data-to="teacher">' + sym('teacher') + ' ' + t('teacher') + '</button></p></main>';
   }
 
   function vAdd() {
@@ -89,7 +131,7 @@
     }
     h += '</div></div><div class="field"><span>' + t('avatar') + '</span><div class="row">';
     AVATARS.forEach(function (a) {
-      h += '<button class="btn pill avatar-pick' + (f.avatar === a ? ' on' : '') + '" data-a="fAvatar" data-v="' + a + '" aria-pressed="' + (f.avatar === a) + '">' + a + '</button>';
+      h += '<button class="btn pill avatar-pick' + (f.avatar === a ? ' on' : '') + '" data-a="fAvatar" data-v="' + a + '" aria-pressed="' + (f.avatar === a) + '">' + sym(a, '', a) + '</button>';
     });
     h += '</div></div>' + (f.error ? '<p class="error" role="alert">' + t('needName') + '</p>' : '') +
       '<p class="row"><button class="btn primary big" data-a="fSave">' + t('save') + '</button></p></main>';
@@ -98,13 +140,13 @@
 
   function vHome() {
     var p = S.current(), tot = S.totals(p);
-    var h = header() + '<main><div class="hello"><span class="avatar">' + p.avatar + '</span><div><h1>' +
-      t('hello', { name: esc(p.name) }) + '</h1><p class="sub">' + gradeLabel(p.grade) + ' · ★ ' + tot.stars + ' / ' + S.maxStars() +
+    var h = header() + '<main><div class="hello"><span class="avatar">' + avatar(p.avatar) + '</span><div><h1>' +
+      t('hello', { name: esc(p.name) }) + '</h1><p class="sub">' + gradeLabel(p.grade) + ' · ' + starCount(tot.stars) + ' / ' + S.maxStars() +
       '</p></div></div><p class="sub">' + t('choose') + '</p><div class="grid">';
     D.SUBJECTS.forEach(function (s) {
       h += '<button class="card subject ' + s.id + '" data-a="subject" data-id="' + s.id + '">' +
-        '<span class="icon">' + s.icon + '</span><b>' + L(s.name) + '</b>' +
-        '<span class="muted">★ ' + (tot.bySubject[s.id] || 0) + '</span></button>';
+        '<span class="icon">' + icon(s.icon) + '</span><b>' + L(s.name) + '</b>' +
+        '<span class="muted">' + starCount(tot.bySubject[s.id] || 0) + '</span></button>';
     });
     return h + '</div><p class="center"><button class="btn ghost" data-a="go" data-to="profiles">' + t('switchPupil') + '</button></p></main>';
   }
@@ -115,7 +157,7 @@
     var h = header('home') + '<main><h1 class="' + subj.id + '-text">' + L(subj.name) + '</h1>';
     Q.ACTIVITIES.filter(function (a) { return a.subject === subj.id; }).forEach(function (a) {
       var rec = Q.recommendedLevel(a, p.grade);
-      h += '<section class="activity ' + subj.id + '"><h2><span class="icon">' + a.icon + '</span> ' + L(a.name) + '</h2><div class="levels">';
+      h += '<section class="activity ' + subj.id + '"><h2><span class="icon">' + icon(a.icon) + '</span> ' + L(a.name) + '</h2><div class="levels">';
       a.levels.forEach(function (l, i) {
         var r = S.result(p, a.id, i + 1);
         h += '<button class="btn level' + (rec === i + 1 ? ' rec' : '') + '" data-a="play" data-id="' + a.id + '" data-level="' + (i + 1) + '">' +
@@ -131,16 +173,25 @@
   function showHtml(q) {
     if (q.showKind === 'color') return '<div class="show"><span class="swatch" style="background:' + q.show + '"></span></div>';
     if (!q.show) return '';
+    if (q.showKind === 'symbol') {
+      return '<div class="show symbol">' + sym(q.show) + (q.caption ? '<span class="caption" lang="en">' + esc(q.caption) + '</span>' : '') + '</div>';
+    }
+    if (q.showKind === 'count') {
+      return '<div class="show count" role="img" aria-label="' + esc(L(q.prompt)) + '">' + new Array(q.count + 1).join(sym(q.show)) + '</div>';
+    }
     return '<div class="show ' + q.showKind + '">' + esc(q.show) + '</div>';
   }
 
   function vGame() {
     var q = st.round[st.qi], n = st.round.length, last = st.qi === n - 1;
-    var h = '<header class="bar"><button class="btn ghost" data-a="subject" data-id="' + st.act.subject + '">✕ ' + t('quit') + '</button>' +
-      '<span class="spacer"></span><span class="muted">' + t('question', { i: st.qi + 1, n: n }) + ' · ★ ' + st.score + '</span></header>' +
+    var h = '<header class="bar"><button class="btn ghost" data-a="subject" data-id="' + st.act.subject + '">' + sym('close') + ' ' + t('quit') + '</button>' +
+      '<span class="spacer"></span><span class="muted">' + t('question', { i: st.qi + 1, n: n }) + ' · ' + starCount(st.score) + '</span></header>' +
       '<div class="progress"><i style="width:' + (100 * (st.qi + (st.answered ? 1 : 0)) / n) + '%"></i></div>' +
       '<main class="narrow game ' + st.act.subject + '"><p class="prompt">' + esc(L(q.prompt)) + '</p>' + showHtml(q);
-    if (canSpeak && q.say) h += '<p class="center"><button class="btn ghost" data-a="say">🔊 ' + t('listen') + '</button></p>';
+    // A sentence whose spoken form gives the answer away can only be heard after answering.
+    if (hasVoice(q.say) && (q.sayWhen === 'ask' || st.answered)) {
+      h += '<p class="center"><button class="btn ghost" data-a="say">' + sym('speaker') + ' ' + t('listen') + '</button></p>';
+    }
 
     if (q.kind === 'spell') {
       h += '<p class="center muted">' + t('means') + ' “' + esc(q.hint) + '”</p><div class="slots">';
@@ -161,7 +212,8 @@
         var cls = 'btn choice' + (q.choiceKind ? ' ' + q.choiceKind : '');
         if (st.answered) cls += j === q.answer ? ' good' : j === st.chosen ? ' bad' : ' dim';
         h += '<button class="' + cls + '" data-a="choose" data-i="' + j + '"' + (st.answered ? ' disabled' : '') +
-          (q.choiceLang ? ' lang="' + q.choiceLang + '"' : '') + '>' + esc(c) + '</button>';
+          (q.choiceLang ? ' lang="' + q.choiceLang + '"' : '') + '>' +
+          (q.choiceKind === 'symbol' ? sym(c, '', t('picture', { n: j + 1 })) : esc(c)) + '</button>';
       });
       h += '</div>';
     }
@@ -169,7 +221,8 @@
     h += '<div class="feedback" role="status" aria-live="polite">';
     if (st.answered) {
       var right = q.kind === 'spell' ? q.word : q.choices[q.answer];
-      h += st.ok ? '<p class="ok">' + t('right') + '</p>' : '<p class="no">' + t('wrong') + ' <b>' + esc(right) + '</b></p>';
+      h += st.ok ? '<p class="ok">' + t('right') + '</p>'
+        : '<p class="no">' + t('wrong') + ' <b>' + (q.choiceKind === 'symbol' ? sym(right, 'inline-pic') : esc(right)) + '</b></p>';
       h += '<button class="btn primary big" data-a="next">' + (last ? t('finish') : t('next')) + ' ›</button>';
     }
     return h + '</div></main>';
@@ -183,7 +236,7 @@
     if (r.stars >= 2 && st.level < a.levels.length) {
       h += '<button class="btn primary big" data-a="play" data-id="' + a.id + '" data-level="' + (st.level + 1) + '">' + t('nextLevel') + ' ›</button>';
     }
-    h += '<button class="btn big' + (r.stars < 2 ? ' primary' : '') + '" data-a="play" data-id="' + a.id + '" data-level="' + st.level + '">↻ ' + t('again') + '</button>' +
+    h += '<button class="btn big' + (r.stars < 2 ? ' primary' : '') + '" data-a="play" data-id="' + a.id + '" data-level="' + st.level + '">' + sym('replay') + ' ' + t('again') + '</button>' +
       '<button class="btn big" data-a="subject" data-id="' + a.subject + '">' + t('otherGames') + '</button></div></main>';
     return h;
   }
@@ -202,12 +255,12 @@
     h += '<th>' + t('tRounds') + '</th><th>' + t('tLast') + '</th><th></th></tr></thead><tbody>';
     S.data.pupils.forEach(function (p) {
       var tot = S.totals(p);
-      h += '<tr><td>' + p.avatar + ' ' + esc(p.name) + '</td><td>' + gradeLabel(p.grade) + '</td><td>★ ' + tot.stars + '</td>';
+      h += '<tr><td>' + avatar(p.avatar) + ' ' + esc(p.name) + '</td><td>' + gradeLabel(p.grade) + '</td><td>' + starCount(tot.stars) + '</td>';
       D.SUBJECTS.forEach(function (s) { h += '<td>' + (tot.bySubject[s.id] || 0) + '</td>'; });
       h += '<td>' + tot.plays + '</td><td>' + dateStr(tot.last) + '</td>' +
         '<td><button class="btn small danger" data-a="del" data-id="' + p.id + '">' + t('tDelete') + '</button></td></tr>';
     });
-    return h + '</tbody></table></div><p><button class="btn primary" data-a="csv">⬇ ' + t('tExport') + '</button></p></main>';
+    return h + '</tbody></table></div><p><button class="btn primary" data-a="csv">' + sym('download') + ' ' + t('tExport') + '</button></p></main>';
   }
 
   /** One row per pupil per level played, for the teacher's spreadsheet. */
@@ -247,7 +300,21 @@
     render();
     var nextBtn = root.querySelector('[data-a="next"]');
     if (nextBtn) nextBtn.focus();
-    if (ok) st.timer = setTimeout(actions.next, 1100);
+    var q = st.round[st.qi], qi = st.qi;
+    function advance(ms) {
+      if (!ok) return;
+      clearTimeout(st.timer);
+      st.timer = setTimeout(function () { if (st.screen === 'game' && st.qi === qi) actions.next(); }, ms);
+    }
+    if (S.data.sound && isEnglish(q) && q.sayWhen === 'answer' && clipFor(q.say)) {
+      // Let the chime finish, say the full English sentence, then move on.
+      advance(8000); // safety net if the clip never reports that it ended
+      setTimeout(function () {
+        if (st.screen === 'game' && st.qi === qi && st.answered) speak(q.say, function () { advance(700); });
+      }, 450);
+      return;
+    }
+    advance(1100);
   }
 
   var actions = {
@@ -273,6 +340,7 @@
       st.round = Q.makeRound(d.id, st.level);
       st.qi = 0; st.score = 0; st.answered = false; st.picked = [];
       go('game');
+      presentQuestion();
     },
     say: function () { speak(st.round[st.qi].say); },
     choose: function (d) {
@@ -294,6 +362,7 @@
       if (st.qi < st.round.length - 1) {
         st.qi++; st.answered = false; st.picked = [];
         render();
+        presentQuestion();
         return;
       }
       st.result = S.record(S.current(), st.act.id, st.level, st.score, st.round.length);
