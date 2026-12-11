@@ -55,11 +55,11 @@ npm run review   # rebuild review.html, a one-page checklist of all content for 
 
 ## Voices
 
-After adding words or sentences, run `python tools/build-audio.py path/to/en_GB-cori-high.onnx` (setup is described at the
+After adding words or sentences, run `python tools/build-audio.py path/to/en_US-libritts_r-medium.onnx` (setup is described at the
 top of that file). It records only the clips that are missing.
 
 - **English:** [Piper](https://github.com/OHF-Voice/piper1-gpl), a free open-source speech engine that runs on your own
-  computer, with the British English voice "cori" (trained on the Hi-Fi Multi-Speaker English TTS Dataset, NVIDIA, CC BY 4.0).
+  computer, with the American English voice "libritts_r" (trained on the LibriTTS-R dataset, CC BY 4.0).
 - **Thai:** Google Translate's free text-to-speech service, through the [gTTS](https://github.com/pndurette/gTTS) package.
   This is an unofficial use of that service with no stated licence for the recordings. For wider distribution, replace the
   Thai clips with a teacher's own recordings or a voice with a clear licence: put MP3 files in `audio/th/` under the names
