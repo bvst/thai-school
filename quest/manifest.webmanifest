@@ -1,0 +1,8 @@
+{
+  "name": "เจ้าทุยกับงานวัด · Thui and the Temple Fair",
+  "short_name": "เจ้าทุย",
+  "description": "เกมผจญภัยฝึกคณิตศาสตร์ วิทยาศาสตร์ ความรู้เรื่องประเทศไทย และภาษาอังกฤษ สำหรับเด็ก 8 ปีขึ้นไป เล่นได้โดยไม่ต้องมีอินเทอร์เน็ต",
+  "lang": "th", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "any",
+  "background_color": "#2f8f46", "theme_color": "#2f8f46",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

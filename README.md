@@ -66,3 +66,34 @@ top of that file). It records only the clips that are missing.
   listed in `js/audio.js`.
 
 If a clip is missing, the app falls back to the device's own voice when it has one.
+
+## Quest game: เจ้าทุยกับงานวัด (Thui and the Temple Fair)
+
+A second, separate game in the `quest/` folder, for pupils aged 8 and up (ป.3–ป.6). Open `quest/index.html`.
+
+The player walks around a Thai village as a pupil in school uniform, with Thui the water buffalo following along.
+The temple fair is tonight, and nine villagers need help getting ready. Each finished quest earns a lantern; nine
+lanterns start the fair.
+
+| Villager | Quest | Subject |
+|---|---|---|
+| ยาย Grandma | Find Thui (how to play), then buy eggs at the market | Maths: multiplying, change, sharing |
+| ป้าแม่ค้า Market vendor | Help with the sums at the stall | Maths: prices, weights, percentages and fractions on the harder level |
+| ลุงช่างไม้ Carpenter | Build the dance stage | Maths: perimeter, area, units, time |
+| ลุงชาวนา Farmer | Fetch water for the seedlings | Science: plants |
+| ลุงชาวประมง Fisher | Questions by the river | Science: water, animals, the water cycle |
+| พี่พยาบาล Nurse | Tip out three jars of standing water | Science: the body, health, dengue |
+| คุณครู Teacher | Raise the flag | Thailand: regions, symbols, neighbours |
+| หลวงตา Monk | Pick a lotus for the altar | Thailand: festivals and traditions |
+| แอนนา Anna, a visitor | Talk to her and walk her to the temple | English conversation, spoken aloud |
+
+- Two levels: ป.3–4 and ป.5–6. Questions are drawn at random, so a quest can be replayed for practice and more stars.
+- A wrong answer costs a star but never blocks: the pupil tries again, then sees a short explanation.
+- Tap the ground to walk and tap a person to talk; arrow keys also work. A red arrow points to the next place to go.
+- Thai / English interface. Works offline like the main app; progress is saved on the device.
+- Everything on screen is drawn in code (`quest/js/art.js`); the characters are our own designs.
+- Anna's lines and the right replies are recorded with the same open-source English voice
+  (`python quest/tools/build-audio.py path/to/en_US-libritts_r-medium.onnx`). The Thai text is not spoken.
+
+Files: `quest/js/quests.js` (quests and question pools), `quest/js/world.js` (the map), `quest/js/art.js` (drawings),
+`quest/js/game.js` (the game itself).
