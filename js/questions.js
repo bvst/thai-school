@@ -49,7 +49,8 @@
     return {
       kind: 'choice', prompt: prompt, show: show, showKind: opts.showKind || 'text',
       choices: choices, answer: choices.indexOf(String(correct)),
-      say: opts.say || null, choiceKind: opts.choiceKind || null, choiceLang: opts.choiceLang || null,
+      say: opts.say || null, sayWhen: opts.sayWhen || 'ask', caption: opts.caption || null, count: opts.count || null,
+      choiceKind: opts.choiceKind || null, choiceLang: opts.choiceLang || null,
       key: opts.key || (prompt.en + '|' + show)
     };
   }
@@ -105,7 +106,7 @@
     function (level) { return consonantObjs.slice(0, [15, 30, 44][level - 1]); },
     function (c, level, rng, pool) {
       var wrong = others(pool, c, 3, rng, function (a, b) { return a.ch === b.ch; });
-      var say = { text: c.ch + 'อ ' + c.word, lang: 'th-TH' };
+      var say = { text: D.CONSONANT_SOUNDS[c.ch] + ' ' + c.word, lang: 'th-TH' };
       if (rng() < 0.5) {
         return choice(P('ตัวอักษรนี้คือตัวอะไร', 'Which letter is this?'), c.ch, c.label,
           wrong.map(function (w) { return w.label; }), rng, { say: say });
@@ -118,11 +119,11 @@
     var wrong = others(pool, w, 3, rng, function (a, b) { return a.th === b.th; });
     var say = { text: w.th, lang: 'th-TH' };
     if (level >= 3 && rng() < 0.5) {
-      return choice(P('ภาพไหนคือคำนี้', 'Which picture matches this word?'), w.th, w.e,
-        wrong.map(function (x) { return x.e; }), rng, { say: say, choiceKind: 'emoji', key: 'rev|' + w.th });
+      return choice(P('ภาพไหนคือคำนี้', 'Which picture matches this word?'), w.th, w.id,
+        wrong.map(function (x) { return x.id; }), rng, { say: say, choiceKind: 'symbol', key: 'rev|' + w.th });
     }
-    return choice(P('ภาพนี้คือคำว่าอะไร', 'Which word matches the picture?'), w.e, w.th,
-      wrong.map(function (x) { return x.th; }), rng, { showKind: 'emoji', say: say });
+    return choice(P('ภาพนี้คือคำว่าอะไร', 'Which word matches the picture?'), w.id, w.th,
+      wrong.map(function (x) { return x.th; }), rng, { showKind: 'symbol', say: say });
   });
 
   var thNumerals = repeat(function (level, rng) {
@@ -139,7 +140,7 @@
     function (level) { return level === 1 ? D.SPELLING.slice(0, 14) : D.SPELLING; },
     function (pair, level, rng) {
       return choice(P('คำไหนเขียนถูกต้อง', 'Which word is spelled correctly?'), '', pair[0], [pair[1]], rng,
-        { key: pair[0] });
+        { key: pair[0], say: { text: pair[0], lang: 'th-TH' } });
     });
 
   var thSentences = fromPool(
@@ -150,13 +151,13 @@
     });
 
   // ---------- Maths ----------
-  var COUNT_EMOJI = ['🍎', '🐟', '⭐', '🌸', '🐔', '⚽'];
+  var COUNT_PICTURES = ['apple', 'fish', 'star', 'flower', 'hen', 'ball'];
   var mathQ = function (th, en, show, ans, rng, opts) { return choice(P(th, en), show, ans, nearNumbers(ans, rng), rng, opts); };
 
   var mCount = repeat(function (level, rng) {
-    var n = randInt(1, level === 1 ? 10 : 20, rng), e = pick(COUNT_EMOJI, rng);
-    return mathQ('นับดูว่ามีกี่อัน', 'How many are there?', new Array(n + 1).join(e), n, rng,
-      { showKind: 'count', key: 'count|' + n });
+    var n = randInt(1, level === 1 ? 10 : 20, rng);
+    return mathQ('นับดูว่ามีกี่อัน', 'How many are there?', pick(COUNT_PICTURES, rng), n, rng,
+      { showKind: 'count', count: n, key: 'count|' + n });
   });
 
   var ADD_MAX = [10, 20, 100, 1000];
@@ -241,13 +242,13 @@
       var f = up ? function (x) { return x; } : function (x) { return x.toUpperCase(); };
       return choice(P(up ? 'เลือกตัวพิมพ์เล็กของตัวนี้' : 'เลือกตัวพิมพ์ใหญ่ของตัวนี้',
         up ? 'Choose the small letter.' : 'Choose the capital letter.'),
-        up ? l.toUpperCase() : l, f(l), wrong.map(f), rng, { say: { text: l, lang: 'en-US' } });
+        up ? l.toUpperCase() : l, f(l), wrong.map(f), rng, { say: { text: l.toUpperCase(), lang: 'en-US' } });
     }
     var w = pick(D.WORDS, rng), first = w.en[0];
     var wr = shuffle(ALPHA.filter(function (x) { return x !== first; }), rng).slice(0, 3);
     return choice(P('คำนี้ขึ้นต้นด้วยตัวอะไร', 'Which letter does this word start with?'),
-      w.e + '  _' + w.en.slice(1), first, wr, rng,
-      { showKind: 'emoji', say: { text: w.en, lang: 'en-US' }, key: 'first|' + w.en });
+      w.id, first, wr, rng,
+      { showKind: 'symbol', caption: '_' + w.en.slice(1), say: { text: w.en, lang: 'en-US' }, key: 'first|' + w.en });
   });
 
   var enVocab = fromPool(
@@ -259,9 +260,9 @@
         return choice(P('คำนี้แปลว่าอะไร', 'What does this word mean in Thai?'), w.en, w.th,
           wrong.map(function (x) { return x.th; }), rng, { say: say });
       }
-      return choice(P('ภาพนี้ภาษาอังกฤษเรียกว่าอะไร', 'What is this in English?'), w.e || w.color, w.en,
+      return choice(P('ภาพนี้ภาษาอังกฤษเรียกว่าอะไร', 'What is this in English?'), w.id || w.color, w.en,
         wrong.map(function (x) { return x.en; }), rng,
-        { showKind: w.color ? 'color' : 'emoji', say: say, choiceLang: 'en', key: 'vocab|' + w.en });
+        { showKind: w.color ? 'color' : 'symbol', say: say, choiceLang: 'en', key: 'vocab|' + w.en });
     });
 
   var enNumbers = repeat(function (level, rng) {
@@ -287,8 +288,8 @@
       for (var i = 0; i < 10 && mixed.join('') === w.en; i++) mixed = shuffle(letters, rng);
       return {
         kind: 'spell', prompt: P('เรียงตัวอักษรให้เป็นคำ', 'Put the letters in order to spell the word.'),
-        show: w.e, showKind: 'emoji', hint: w.th, word: w.en, letters: mixed,
-        say: { text: w.en, lang: 'en-US' }, key: 'spell|' + w.en
+        show: w.id, showKind: 'symbol', hint: w.th, word: w.en, letters: mixed,
+        say: { text: w.en, lang: 'en-US' }, sayWhen: 'ask', key: 'spell|' + w.en
       };
     });
 
@@ -296,7 +297,7 @@
     function (level) { return level === 1 ? D.EN_SENTENCES.slice(0, 10) : D.EN_SENTENCES; },
     function (s, level, rng) {
       return choice(P('เติมคำในช่องว่าง', 'Fill in the blank.'), s[0], s[1], s.slice(2), rng,
-        { showKind: 'sentence', choiceLang: 'en', say: { text: s[0].replace('___', s[1]), lang: 'en-US' } });
+        { showKind: 'sentence', choiceLang: 'en', sayWhen: 'answer', say: { text: s[0].replace('___', s[1]), lang: 'en-US' } });
     });
 
   // ---------- catalogue ----------
@@ -305,39 +306,39 @@
   var ACTIVITIES = [
     { id: 'th-letters', subject: 'thai', icon: 'ก', name: P('พยัญชนะไทย', 'Thai letters'), round: thLetters,
       levels: [lv(1, 1, 'ก – ฏ', 'ก – ฏ'), lv(1, 1, 'ก – พ', 'ก – พ'), lv(1, 2, 'ก – ฮ', 'ก – ฮ')] },
-    { id: 'th-words', subject: 'thai', icon: '📖', name: P('อ่านคำ', 'Read words'), round: thWords,
+    { id: 'th-words', subject: 'thai', icon: '@book', name: P('อ่านคำ', 'Read words'), round: thWords,
       levels: [lv(1, 1, 'คำง่าย', 'Easy words'), lv(1, 2, 'คำยากขึ้น', 'Harder words'), lv(2, 3, 'คำกับภาพ', 'Words and pictures')] },
     { id: 'th-numerals', subject: 'thai', icon: '๑', name: P('เลขไทย', 'Thai numerals'), round: thNumerals,
       levels: [lv(1, 1, '๐ – ๑๐', '0 – 10'), lv(2, 2, 'ถึง ๑๐๐', 'Up to 100'), lv(3, 4, 'ถึง ๑๐,๐๐๐', 'Up to 10,000')] },
-    { id: 'th-sentences', subject: 'thai', icon: '✏️', name: P('เติมคำในประโยค', 'Complete the sentence'), round: thSentences,
+    { id: 'th-sentences', subject: 'thai', icon: '@pencil', name: P('เติมคำในประโยค', 'Complete the sentence'), round: thSentences,
       levels: [lv(2, 4, 'ประโยคสั้น', 'Short sentences')] },
-    { id: 'th-spelling', subject: 'thai', icon: '✅', name: P('คำที่เขียนถูก', 'Correct spelling'), round: thSpelling,
+    { id: 'th-spelling', subject: 'thai', icon: '@check', name: P('คำที่เขียนถูก', 'Correct spelling'), round: thSpelling,
       levels: [lv(3, 4, 'คำที่ใช้บ่อย', 'Common words'), lv(5, 6, 'คำที่มักเขียนผิด', 'Tricky words')] },
 
-    { id: 'm-count', subject: 'math', icon: '🔢', name: P('นับจำนวน', 'Counting'), round: mCount,
+    { id: 'm-count', subject: 'math', icon: '123', name: P('นับจำนวน', 'Counting'), round: mCount,
       levels: [lv(1, 1, '1 – 10', '1 – 10'), lv(1, 1, '1 – 20', '1 – 20')] },
-    { id: 'm-add', subject: 'math', icon: '➕', name: P('การบวก', 'Addition'), round: mAdd,
+    { id: 'm-add', subject: 'math', icon: '+', name: P('การบวก', 'Addition'), round: mAdd,
       levels: [lv(1, 1, 'ไม่เกิน 10', 'Up to 10'), lv(1, 2, 'ไม่เกิน 20', 'Up to 20'), lv(2, 3, 'ไม่เกิน 100', 'Up to 100'), lv(3, 4, 'ไม่เกิน 1,000', 'Up to 1,000')] },
-    { id: 'm-sub', subject: 'math', icon: '➖', name: P('การลบ', 'Subtraction'), round: mSub,
+    { id: 'm-sub', subject: 'math', icon: '−', name: P('การลบ', 'Subtraction'), round: mSub,
       levels: [lv(1, 1, 'ไม่เกิน 10', 'Up to 10'), lv(1, 2, 'ไม่เกิน 20', 'Up to 20'), lv(2, 3, 'ไม่เกิน 100', 'Up to 100'), lv(3, 4, 'ไม่เกิน 1,000', 'Up to 1,000')] },
-    { id: 'm-mul', subject: 'math', icon: '✖️', name: P('สูตรคูณ', 'Times tables'), round: mMul,
+    { id: 'm-mul', subject: 'math', icon: '×', name: P('สูตรคูณ', 'Times tables'), round: mMul,
       levels: [lv(2, 2, 'แม่ 2, 5, 10', 'Tables 2, 5, 10'), lv(2, 3, 'แม่ 2 – 5', 'Tables 2 – 5'), lv(3, 4, 'แม่ 2 – 9', 'Tables 2 – 9'), lv(4, 6, 'แม่ 2 – 12', 'Tables 2 – 12')] },
-    { id: 'm-div', subject: 'math', icon: '➗', name: P('การหาร', 'Division'), round: mDiv,
+    { id: 'm-div', subject: 'math', icon: '÷', name: P('การหาร', 'Division'), round: mDiv,
       levels: [lv(3, 3, 'หารด้วย 2, 5, 10', 'By 2, 5, 10'), lv(3, 4, 'หารด้วย 2 – 9', 'By 2 – 9'), lv(4, 6, 'หารด้วย 2 – 12', 'By 2 – 12')] },
-    { id: 'm-compare', subject: 'math', icon: '⚖️', name: P('มากกว่า น้อยกว่า', 'Greater or less'), round: mCompare,
+    { id: 'm-compare', subject: 'math', icon: '<>', name: P('มากกว่า น้อยกว่า', 'Greater or less'), round: mCompare,
       levels: [lv(1, 1, 'ไม่เกิน 20', 'Up to 20'), lv(2, 3, 'ไม่เกิน 1,000', 'Up to 1,000'), lv(4, 5, 'ทศนิยม', 'Decimals'), lv(5, 6, 'เศษส่วน', 'Fractions')] },
-    { id: 'm-money', subject: 'math', icon: '💰', name: P('เงินบาท', 'Money (baht)'), round: mMoney,
+    { id: 'm-money', subject: 'math', icon: '@coin', name: P('เงินบาท', 'Money (baht)'), round: mMoney,
       levels: [lv(1, 2, 'เงินทอน', 'Change'), lv(2, 3, 'ซื้อของสองอย่าง', 'Two items'), lv(3, 6, 'ซื้อหลายชิ้น', 'Many items')] },
 
-    { id: 'en-abc', subject: 'english', icon: '🔤', name: P('ตัวอักษร A–Z', 'Letters A–Z'), round: enAbc,
+    { id: 'en-abc', subject: 'english', icon: 'Abc', name: P('ตัวอักษร A–Z', 'Letters A–Z'), round: enAbc,
       levels: [lv(1, 1, 'ตัวใหญ่ ตัวเล็ก', 'Capital and small'), lv(1, 2, 'ตัวอักษรแรกของคำ', 'First letter')] },
-    { id: 'en-vocab', subject: 'english', icon: '🐘', name: P('คำศัพท์', 'Vocabulary'), round: enVocab,
+    { id: 'en-vocab', subject: 'english', icon: '@elephant', name: P('คำศัพท์', 'Vocabulary'), round: enVocab,
       levels: [lv(1, 2, 'คำง่าย', 'Easy words'), lv(2, 3, 'คำยากขึ้นและสี', 'Harder words and colours'), lv(3, 4, 'แปลความหมาย', 'Meanings')] },
-    { id: 'en-numbers', subject: 'english', icon: '🔟', name: P('ตัวเลข', 'Numbers'), round: enNumbers,
+    { id: 'en-numbers', subject: 'english', icon: '10', name: P('ตัวเลข', 'Numbers'), round: enNumbers,
       levels: [lv(1, 2, '1 – 10', '1 – 10'), lv(2, 3, '11 – 20', '11 – 20'), lv(3, 4, '21 – 100', '21 – 100')] },
-    { id: 'en-spell', subject: 'english', icon: '🧩', name: P('สะกดคำ', 'Spelling'), round: enSpell,
+    { id: 'en-spell', subject: 'english', icon: 'c·a·t', name: P('สะกดคำ', 'Spelling'), round: enSpell,
       levels: [lv(2, 3, 'คำ 3 ตัวอักษร', '3-letter words'), lv(3, 4, 'คำ 4–5 ตัวอักษร', '4–5 letter words'), lv(5, 6, 'คำยาว', 'Long words')] },
-    { id: 'en-grammar', subject: 'english', icon: '💬', name: P('ประโยค', 'Sentences'), round: enGrammar,
+    { id: 'en-grammar', subject: 'english', icon: '@bubble', name: P('ประโยค', 'Sentences'), round: enGrammar,
       levels: [lv(4, 5, 'ประโยคง่าย', 'Easy sentences'), lv(5, 6, 'ประโยคยากขึ้น', 'Harder sentences')] }
   ];
 
@@ -360,9 +361,28 @@
     return best;
   }
 
+  /** Everything the app can say aloud: [{ lang, text, tts }]. tts is what the voice is given when it differs. */
+  function allSpeech() {
+    var out = [], seen = {};
+    function add(lang, text, tts) {
+      if (seen[lang + '|' + text]) return;
+      seen[lang + '|' + text] = true;
+      out.push({ lang: lang, text: text, tts: tts || text });
+    }
+    D.CONSONANTS.forEach(function (c) { add('th', D.CONSONANT_SOUNDS[c[0]] + ' ' + c[1]); });
+    D.WORDS.forEach(function (w) { add('th', w.th); add('en', w.en); });
+    D.COLORS.forEach(function (c) { add('en', c.en); });
+    D.SPELLING.forEach(function (p) { add('th', p[0]); });
+    D.TH_SENTENCES.forEach(function (s) { add('th', s[0].replace('___', s[1])); });
+    D.EN_SENTENCES.forEach(function (s) { add('en', s[0].replace('___', s[1])); });
+    ALPHA.forEach(function (l) { add('en', l.toUpperCase(), l.toUpperCase() + '.'); });
+    for (var n = 1; n <= 100; n++) add('en', numWord(n));
+    return out;
+  }
+
   var api = {
     ACTIVITIES: ACTIVITIES, byId: byId, ROUND_SIZE: ROUND_SIZE, makeRound: makeRound,
-    recommendedLevel: recommendedLevel, stars: stars, toThaiNum: toThaiNum, numWord: numWord
+    recommendedLevel: recommendedLevel, allSpeech: allSpeech, stars: stars, toThaiNum: toThaiNum, numWord: numWord
   };
   root.TS_QUESTIONS = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

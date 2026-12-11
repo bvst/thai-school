@@ -4,10 +4,17 @@
   var KEY = 'rianSanuk.v1';
   var Q = root.TS_QUESTIONS;
 
+  // Pupils saved before the app had its own pictures chose an emoji; map it to the matching picture.
+  var OLD_AVATARS = { '🐱': 'cat', '🐶': 'dog', '🐵': 'monkey', '🐘': 'elephant', '🐯': 'tiger', '🐰': 'rabbit',
+    '🐸': 'frog', '🐼': 'bear', '🐷': 'pig', '🐔': 'hen', '🐢': 'turtle', '🐝': 'bee' };
+
   function load() {
     try {
       var d = JSON.parse(localStorage.getItem(KEY));
-      if (d && Array.isArray(d.pupils)) return d;
+      if (d && Array.isArray(d.pupils)) {
+        d.pupils.forEach(function (p) { p.avatar = OLD_AVATARS[p.avatar] || p.avatar; });
+        return d;
+      }
     } catch (e) { /* no storage or bad data: start fresh */ }
     return { lang: 'th', sound: true, pupils: [], current: null };
   }

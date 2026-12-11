@@ -1,10 +1,17 @@
 /* Offline cache: after the first visit the app works with no internet. */
-var CACHE = 'rian-sanuk-v1';
-var ASSETS = ['./', 'index.html', 'css/style.css', 'js/data.js', 'js/questions.js', 'js/i18n.js',
-  'js/store.js', 'js/app.js', 'manifest.webmanifest', 'icon.svg'];
+var CACHE = 'rian-sanuk-v2';
+importScripts('js/audio.js'); // TS_AUDIO: the list of recorded voice clips
+var ASSETS = ['./', 'index.html', 'css/style.css', 'js/symbols.js', 'js/audio.js', 'js/data.js', 'js/questions.js',
+  'js/i18n.js', 'js/store.js', 'js/app.js', 'manifest.webmanifest', 'icon.svg'];
+var CLIPS = Object.keys(self.TS_AUDIO || {}).map(function (k) { return self.TS_AUDIO[k]; });
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) {
+    // The app itself must be cached; a voice clip that fails to download must not block that.
+    return c.addAll(ASSETS).then(function () {
+      return Promise.all(CLIPS.map(function (u) { return c.add(u).catch(function () {}); }));
+    });
+  }).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
