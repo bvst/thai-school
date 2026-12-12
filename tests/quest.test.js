@@ -77,3 +77,29 @@ test('time question: the answer is the time left until 18:00', () => {
 test('every recorded line is on disk', () => {
   for (const line of Q.allSpeech()) assert.ok(fs.statSync(path.join(__dirname, '..', 'quest', AUDIO[line])).size > 1000, line);
 });
+
+test('the music is well formed and the game calls only sounds that exist', () => {
+  const SND = require('../quest/js/sound.js');
+  for (const [id, t] of Object.entries(SND.TUNES)) {
+    assert.strictEqual(t.mel.length, t.chords.length, `${id}: one chord for every bar`);
+    assert.ok(t.mel.length % 8 === 0 && t.bpm >= 70 && t.bpm <= 130);
+    for (const c of t.chords) assert.ok(SND.CHORDS[c], `${id}: chord ${c}`);
+    assert.match(t.arp, /^[0-3.]{8}$/);
+    for (const line of ['kick', 'ching', 'shaker', 'block']) if (t[line]) assert.match(t[line], /^[x.]{8}$/);
+    for (const b of t.busy) assert.ok(t[b], `${id}: ${b} exists`);
+    t.mel.forEach((bar, i) => {
+      assert.match(bar, /^[0-9.-]{8}$/);
+      for (const n of SND.barNotes(t, i)) {
+        assert.ok(n.midi >= 60 && n.midi <= 88, `${id}: a note a small speaker can play`);
+        assert.ok(n.step + n.steps <= 8, 'a note ends inside its bar');
+      }
+    });
+    if (id === 'village') assert.ok(t.mel.includes('........'), 'the village tune has bars of rest');
+  }
+  const game = fs.readFileSync(path.join(__dirname, '..', 'quest', 'js', 'game.js'), 'utf8');
+  const used = [...game.matchAll(/beep\('([a-z]+)'\)/g)].map(m => m[1]);
+  assert.ok(used.length >= 12);
+  for (const name of used) assert.ok(SND.FX.includes(name), `sound effect ${name}`);
+  const html = fs.readFileSync(path.join(__dirname, '..', 'quest', 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(__dirname, '..', 'quest', 'sw.js'), 'utf8');
+  for (const m of html.matchAll(/<script src="([^"]+)"/g)) assert.ok(sw.includes(`'${m[1]}'`), `${m[1]} is cached for offline play`);
+});
