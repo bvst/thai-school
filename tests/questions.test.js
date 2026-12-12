@@ -119,7 +119,7 @@ test('every voice clip is listed and on disk, and English is spoken when it shou
 
 test('no device emoji are left in the app', () => {
   const emoji = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\uFE0F]/u;
-  for (const f of ['js/data.js', 'js/questions.js', 'js/i18n.js', 'js/app.js', 'js/store.js', 'index.html']) {
+  for (const f of ['js/data.js', 'js/questions.js', 'js/i18n.js', 'js/app.js', 'js/store.js', 'js/dance.js', 'js/dance-stage.js', 'index.html']) {
     const lines = fs.readFileSync(path.join(__dirname, '..', f), 'utf8').split('\n');
     lines.forEach((line, i) => {
       if (f === 'js/store.js' && line.includes("': '")) return; // the table that converts old emoji avatars

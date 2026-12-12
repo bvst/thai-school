@@ -15,7 +15,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, 'audio')
 
 def speech_list():
-    js = "console.log(JSON.stringify(require('./js/questions.js').allSpeech()))"
+    # The lessons and the dance share clips: a number is recorded once.
+    js = "console.log(JSON.stringify(require('./js/questions.js').allSpeech().concat(require('./js/dance.js').allSpeech())))"
     return json.loads(subprocess.check_output(['node', '-e', js], cwd=ROOT))
 
 def to_mp3(src, dst):

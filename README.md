@@ -18,11 +18,31 @@ It needs no internet, no accounts and no installation, and runs on phones, table
 - Rounds of 10 questions, up to 3 stars per level.
 - Many pupils can share one device: each picks their own name and picture.
 - Thai / English interface switch on every screen.
-- Recorded voices for every Thai and English word, letter and sentence (365 clips, 3 MB) ship with the app, so speech works offline.
+- Recorded voices for every Thai and English word, letter and sentence (467 clips, 4 MB) ship with the app, so speech works offline.
 - English is spoken automatically when a question appears, so pupils always hear the word. Grammar sentences are spoken after answering, because hearing them first would give the answer away. The speaker button in the top bar turns this off.
 - All pictures are our own drawings (`js/symbols.js`), not the device's emoji, so they look the same on every phone and PC.
 - Teacher page: stars and rounds per pupil, and a CSV download for spreadsheets.
+- **Dance** for the whole class on one screen: see "Dance" below.
 - All progress stays in the browser on that device (`localStorage`). Nothing is sent anywhere.
+
+## Dance · เต้นกันเถอะ
+
+A dance-along for the whole class, opened from the purple button on the first screen (no pupil needs to be picked).
+Put the device where everyone can see it, or on a projector, and press Start.
+
+| Dance | What happens |
+|---|---|
+| เต้นตามพี่ Follow the dancer | Three drawn children do one move at a time on the beat. The move's name is shown and spoken in English, and in Thai the first time it comes up. |
+| เพลงหยุด ต้องนิ่ง Freeze dance | The music stops at moments nobody can guess and everyone freezes, sometimes in a called pose ("Touch your nose"). |
+| นับไป เต้นไป Count and dance | "Jump 5 times", or a whole times table: one move for each number, counted aloud in English or Thai. |
+
+- 13 moves, 5 freeze poses, 3 songs, three speeds, and 1, 2 or 3 minutes.
+- The music is made by the device itself (`js/dance-stage.js`), so there are no music files, nothing to download and no adverts.
+- The app cannot see the children: the teacher decides who froze and who did not. Dances earn no stars.
+- Space bar pauses. The screen is asked to stay awake during a dance where the browser allows it.
+
+To add a move, give it a name in both languages in `MOVES` and a pose function in `POSE` (both in `js/dance.js`), then record its
+voice clips (see "Voices"). A song is a few lines of drum, bass and melody patterns in `SONGS`.
 
 ## How to use it in a school
 
@@ -48,6 +68,7 @@ npm run review   # rebuild review.html, a one-page checklist of all content for 
 - `js/symbols.js` – every picture, drawn as SVG; a new picture word needs a drawing here with the English word as its id
 - `audio/` and `js/audio.js` – recorded voice clips and their index, made by `tools/build-audio.py`
 - `js/questions.js` – question generators and the list of activities and levels
+- `js/dance.js` – dance moves, words, songs and the plan of each dance; `js/dance-stage.js` – the dancers, music and timing
 - `js/i18n.js` – interface text in Thai and English
 - `js/store.js` – pupils and results
 - `js/app.js` – screens

@@ -1,7 +1,7 @@
 /* Screens and game flow. */
 (function () {
   'use strict';
-  var D = TS_DATA, Q = TS_QUESTIONS, S = TS_STORE, I = TS_I18N, Y = TS_SYMBOLS;
+  var D = TS_DATA, Q = TS_QUESTIONS, S = TS_STORE, I = TS_I18N, Y = TS_SYMBOLS, DN = TS_DANCE, STAGE = TS_STAGE;
   var CLIPS = window.TS_AUDIO || {}; // recorded voice clips, keyed "en|cat" or "th|ช้าง"
   var root = document.getElementById('app');
   var AVATARS = ['cat', 'dog', 'monkey', 'elephant', 'tiger', 'rabbit', 'frog', 'bear', 'pig', 'hen', 'turtle', 'bee'];
@@ -35,7 +35,7 @@
   function levelGrades(l) {
     return l.g[0] === l.g[1] ? gradeLabel(l.g[0]) : gradeLabel(l.g[0]) + '–' + l.g[1];
   }
-  function go(screen) { clearTimeout(st.timer); hush(); st.screen = screen; render(); window.scrollTo(0, 0); }
+  function go(screen) { clearTimeout(st.timer); hush(); stopDance(); st.screen = screen; render(); window.scrollTo(0, 0); }
 
   // ---------- voice ----------
   // Recorded clips ship with the app, so speech works offline. The device voice is only a fallback.
@@ -117,7 +117,8 @@
         '<span class="muted">' + gradeLabel(p.grade) + ' · ' + starCount(S.totals(p).stars) + '</span></button>';
     });
     h += '<button class="card pupil add" data-a="go" data-to="add"><span class="avatar">' + sym('add') + '</span><b>' + t('addPupil') + '</b></button>';
-    return h + '</div><p class="center"><button class="btn ghost" data-a="go" data-to="teacher">' + sym('teacher') + ' ' + t('teacher') + '</button></p></main>';
+    h += '</div>' + danceCard('profiles');
+    return h + '<p class="center"><button class="btn ghost" data-a="go" data-to="teacher">' + sym('teacher') + ' ' + t('teacher') + '</button></p></main>';
   }
 
   function vAdd() {
@@ -148,7 +149,8 @@
         '<span class="icon">' + icon(s.icon) + '</span><b>' + L(s.name) + '</b>' +
         '<span class="muted">' + starCount(tot.bySubject[s.id] || 0) + '</span></button>';
     });
-    return h + '</div><p class="center"><button class="btn ghost" data-a="go" data-to="profiles">' + t('switchPupil') + '</button></p></main>';
+    h += '</div>' + danceCard('home');
+    return h + '<p class="center"><button class="btn ghost" data-a="go" data-to="profiles">' + t('switchPupil') + '</button></p></main>';
   }
 
   function vSubject() {
@@ -283,7 +285,54 @@
     }).join('\r\n');
   }
 
-  var views = { profiles: vProfiles, add: vAdd, home: vHome, subject: vSubject, game: vGame, result: vResult, teacher: vTeacher };
+  // ---------- dance ----------
+  // A dance is for the whole class on one screen, so it needs no pupil and earns no stars.
+  var dancing = null;
+  function stopDance() { if (dancing) { dancing.stop(); dancing = null; } }
+  function danceCard(from) {
+    return '<button class="card dance" data-a="dance" data-from="' + from + '"><span class="icon">' + sym('music') + '</span>' +
+      '<span><b>' + t('dance') + '</b><span class="muted">' + t('danceCard') + '</span></span></button>';
+  }
+  function danceSettings() {
+    if (!S.data.dance) { var p = S.current(); S.data.dance = DN.defaults(p ? p.grade : 2); }
+    return S.data.dance;
+  }
+  function pills(label, key, list, text) {
+    var cur = danceSettings()[key];
+    return '<div class="field"><span>' + label + '</span><div class="row">' + list.map(function (o) {
+      var v = o.id === undefined ? o : o.id;
+      return '<button class="btn pill' + (cur === v ? ' on' : '') + '" data-a="dSet" data-k="' + key + '" data-v="' + v + '" aria-pressed="' + (cur === v) + '">' + text(o) + '</button>';
+    }).join('') + '</div></div>';
+  }
+  function vDance() {
+    var d = danceSettings();
+    var h = header(st.danceBack || 'profiles') + '<main><h1 class="dance-text">' + sym('music') + ' ' + t('dance') + '</h1><p class="sub">' + t('danceSub') + '</p>' +
+      '<div class="field"><span>' + t('dMode') + '</span><div class="grid modes">';
+    DN.MODES.forEach(function (m) {
+      h += '<button class="card mode' + (d.mode === m.id ? ' on' : '') + '" data-a="dSet" data-k="mode" data-v="' + m.id + '" aria-pressed="' + (d.mode === m.id) + '">' +
+        '<span class="icon">' + icon(m.icon) + '</span><b>' + L(m.name) + '</b><span class="muted">' + L(m.about) + '</span></button>';
+    });
+    h += '</div></div>';
+    if (d.mode === 'count') {
+      h += pills(t('dLevel'), 'level', DN.COUNT_LEVELS, function (l) { return L(l.name) + ' <span class="muted">' + levelGrades(l) + '</span>'; }) +
+        pills(t('dCountLang'), 'countLang', DN.COUNT_LANGS, function (l) { return L(l.name); });
+    }
+    h += pills(t('dSong'), 'song', DN.SONGS, function (s) { return L(s.name); }) +
+      pills(t('dSpeed'), 'speed', DN.SPEEDS, function (s) { return L(s.name); }) +
+      pills(t('dLength'), 'minutes', DN.MINUTES, function (n) { return t('dMin', { n: n }); });
+    if (!S.data.sound) h += '<p class="error">' + t('dSoundOff') + ' <button class="btn small" data-a="sound">' + sym('speaker') + ' ' + t('dSoundOn') + '</button></p>';
+    return h + '<p class="center"><button class="btn primary big start" data-a="dStart">' + sym('play') + ' ' + t('dStart') + '</button></p></main>';
+  }
+  function vDancing() { return '<div id="stage"></div>'; }
+  function vDanced() {
+    return header(st.danceBack || 'profiles') + '<main class="narrow center"><div class="bigstars">' + sym('star') + sym('star') + sym('star') + '</div>' +
+      '<h1>' + t('dDone') + '</h1><p class="sub">' + t('dDoneSub') + '</p><div class="stack">' +
+      '<button class="btn primary big" data-a="dStart">' + sym('replay') + ' ' + t('dAgain') + '</button>' +
+      '<button class="btn big" data-a="go" data-to="dance">' + t('dChange') + '</button></div></main>';
+  }
+
+  var views = { profiles: vProfiles, add: vAdd, home: vHome, subject: vSubject, game: vGame, result: vResult, teacher: vTeacher,
+    dance: vDance, dancing: vDancing, danced: vDanced };
   function render() {
     if (!S.current() && ['home', 'subject', 'game', 'result'].indexOf(st.screen) >= 0) st.screen = 'profiles';
     document.documentElement.lang = S.data.lang;
@@ -335,6 +384,21 @@
       go('home');
     },
     subject: function (d) { st.subject = d.id; go('subject'); },
+    dance: function (d) { st.danceBack = d.from; go('dance'); },
+    dSet: function (d) {
+      danceSettings()[d.k] = d.k === 'minutes' ? +d.v : d.v;
+      S.save(); render();
+      var on = root.querySelector('[data-k="' + d.k + '"].on'); if (on) on.focus();
+    },
+    dStart: function () {
+      go('dancing'); // the stage must start inside this tap, or phones will not let it play sound
+      dancing = STAGE.start(document.getElementById('stage'), DN.plan(danceSettings()), {
+        sound: !!S.data.sound,
+        text: { quit: t('quit'), pause: t('dPause'), resume: t('dResume'), next: t('dNext'), full: t('dFull') },
+        onDone: function () { dancing = null; go('danced'); },
+        onQuit: function () { dancing = null; go('dance'); }
+      });
+    },
     play: function (d) {
       st.act = Q.byId[d.id]; st.level = +d.level;
       st.round = Q.makeRound(d.id, st.level);

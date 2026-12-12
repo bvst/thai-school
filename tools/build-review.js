@@ -5,6 +5,7 @@ const D = require('../js/data.js');
 const Q = require('../js/questions.js');
 const Y = require('../js/symbols.js');
 const AUDIO = require('../js/audio.js');
+const DN = require('../js/dance.js');
 
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let n = 0;
@@ -35,7 +36,12 @@ const sections = [
     row(`letter ${l}`, `<b class="big" lang="en">${l}</b>`, [['en', l]]))),
   section('numbers-en', 'ตัวเลขอังกฤษ', 'English numbers', 'ฟังเสียงตัวเลข 1 ถึง 20 และจำนวนเต็มสิบ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 30, 40, 50, 60, 70, 80, 90, 100].map(x =>
     row(`number ${x}`, `<b>${x}</b> <span lang="en">${Q.numWord(x)}</span>`, [['en', Q.numWord(x)]]))),
-  section('symbols', 'ภาพอื่น ๆ ในแอป', 'Other pictures', 'ภาพที่ใช้ในปุ่มและหน้าจอ', ['star', 'star-off', 'speaker', 'speaker-off', 'maths', 'check', 'coin', 'bubble', 'teacher', 'add', 'replay', 'download', 'close'].map(id =>
+  section('dance', 'คำในเกมเต้น', 'Dance words', 'ท่าเต้นและคำสั่ง คำไทยและคำอังกฤษต้องหมายถึงท่าเดียวกัน', DN.MOVES.concat(DN.POSES, Object.keys(DN.LINES).map(k => DN.LINES[k])).map(w =>
+    row(`${w.th} / ${w.en}`, `<b>${esc(w.th)}</b> <span lang="en">${esc(w.en)}</span>`, [['th', w.th], ['en', w.en]]))),
+  section('numbers-th', 'ตัวเลขไทยในเกมเต้น', 'Thai numbers for counting', 'ฟังเสียงนับเลขและชื่อสูตรคูณ', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 20, 21, 25, 36, 49, 64, 81, 100].map(x =>
+    row(`เลข ${x}`, `<b>${x}</b> ${DN.thNumWord(x)}`, [['th', DN.thNumWord(x)]])).concat([2, 3, 4, 5, 6, 7, 8, 9, 10].map(k =>
+    row(`สูตรคูณแม่ ${k}`, `<b>แม่ ${k}</b> สูตรคูณแม่${DN.thNumWord(k)} <span lang="en">The ${Q.numWord(k)} times table</span>`, [['th', 'สูตรคูณแม่' + DN.thNumWord(k)], ['en', 'The ' + Q.numWord(k) + ' times table']])))),
+  section('symbols', 'ภาพอื่น ๆ ในแอป', 'Other pictures', 'ภาพที่ใช้ในปุ่มและหน้าจอ', ['star', 'star-off', 'speaker', 'speaker-off', 'maths', 'check', 'coin', 'bubble', 'teacher', 'add', 'replay', 'download', 'close', 'music', 'dancer', 'snow', 'pause', 'play', 'fullscreen'].map(id =>
     row(`picture ${id}`, `<span class="pic">${Y.svg(id)}</span> <span lang="en">${id}</span>`)))
 ];
 
@@ -97,7 +103,7 @@ textarea { width:100%; min-height:8rem; font:inherit; margin-top:1rem; backgroun
 <p class="lead">รายการนี้คือเนื้อหาทั้งหมดในแอป ${n} รายการ กดรูปลำโพงเพื่อฟังเสียง แตะรายการที่ต้องแก้ไข แล้วกดคัดลอกเพื่อส่งกลับ<br><span lang="en">All ${n} content items in the app, with our own pictures and the recorded voices. Press a speaker to listen. Tick anything that is wrong (picture, word or voice), then copy the list and send it back.</span></p>
 <p class="note">โจทย์คณิตศาสตร์และเลขไทย แอปสร้างขึ้นเองและตรวจด้วยชุดทดสอบแล้ว จึงไม่อยู่ในรายการนี้</p>
 <nav aria-label="หมวด">
-<a href="#letters">พยัญชนะ</a><a href="#words">คำกับภาพ</a><a href="#colors">สี</a><a href="#spelling">คำที่เขียนถูก</a><a href="#thai-sentences">ประโยคไทย</a><a href="#english-sentences">English</a><a href="#letters-en">A–Z</a><a href="#numbers-en">1–100</a><a href="#symbols">ภาพอื่น ๆ</a>
+<a href="#letters">พยัญชนะ</a><a href="#words">คำกับภาพ</a><a href="#colors">สี</a><a href="#spelling">คำที่เขียนถูก</a><a href="#thai-sentences">ประโยคไทย</a><a href="#english-sentences">English</a><a href="#letters-en">A–Z</a><a href="#numbers-en">1–100</a><a href="#dance">เต้น</a><a href="#numbers-th">เลขไทย</a><a href="#symbols">ภาพอื่น ๆ</a>
 </nav>
 ${sections.join('\n')}
 <textarea id="out" hidden readonly aria-label="รายการที่ต้องแก้ไข"></textarea>

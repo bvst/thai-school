@@ -153,7 +153,14 @@
     add: C(32, 32, 26, '#fff') + S('M32 18 V46 M18 32 H46', '#e8590c', 6),
     replay: S('M50 32 A18 18 0 1 1 40 16', K, 5) + N(P('M36 6 L52 16 L36 26 Z', K)),
     download: S('M32 8 V38 M20 28 L32 40 L44 28 M10 52 H54', K, 5.5),
-    close: S('M16 16 L48 48 M48 16 L16 48', K, 6)
+    close: S('M16 16 L48 48 M48 16 L16 48', K, 6),
+    // ----- dance -----
+    music: S('M24 46 V14 L50 8 V40', K, 4.5) + E(17, 47, 8, 6, K) + E(43, 41, 8, 6, K),
+    dancer: S('M32 26 L14 12 M32 26 L50 12 M30 42 L20 58 M34 42 L46 56', SKIN, 5.5) + N(S('M32 25 V40', '#ff922b', 13)) + C(32, 13, 8.5, SKIN) + D(29, 12.5, 1.4) + D(35, 12.5, 1.4),
+    snow: S('M32 6 V58 M9.5 19 L54.5 45 M9.5 45 L54.5 19 M25 11 l7 7 l7 -7 M25 53 l7 -7 l7 7 M11 28 l9 -3 l-2 -9 M53 36 l-9 3 l2 9 M11 36 l9 3 l-2 9 M53 28 l-9 -3 l2 -9', '#1c7ed6', 4),
+    pause: N(R(15, 11, 12, 42, K, 3) + R(37, 11, 12, 42, K, 3)),
+    play: P('M20 10 L52 32 L20 54 Z', K),
+    fullscreen: S('M10 24 V10 H24 M40 10 H54 V24 M54 40 V54 H40 M24 54 H10 V40', K, 5.5)
   };
 
   /** SVG markup for a picture. cls adds a CSS class; label makes it readable by screen readers. */

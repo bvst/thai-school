@@ -1,8 +1,8 @@
 /* Offline cache: after the first visit the app works with no internet. */
-var CACHE = 'rian-sanuk-v2';
+var CACHE = 'rian-sanuk-v3';
 importScripts('js/audio.js'); // TS_AUDIO: the list of recorded voice clips
 var ASSETS = ['./', 'index.html', 'css/style.css', 'js/symbols.js', 'js/audio.js', 'js/data.js', 'js/questions.js',
-  'js/i18n.js', 'js/store.js', 'js/app.js', 'manifest.webmanifest', 'icon.svg'];
+  'js/dance.js', 'js/dance-stage.js', 'js/i18n.js', 'js/store.js', 'js/app.js', 'manifest.webmanifest', 'icon.svg'];
 var CLIPS = Object.keys(self.TS_AUDIO || {}).map(function (k) { return self.TS_AUDIO[k]; });
 
 self.addEventListener('install', function (e) {

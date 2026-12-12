@@ -138,3 +138,62 @@ td .sym { width: 1.6em; height: 1.6em; }
   .show.count .sym { width: 2.7rem; height: 2.7rem; }
 }
 .btn.primary .sym { filter: brightness(0) invert(1); }
+
+/* ----- dance ----- */
+:root { --dance: #7048e8; }
+.dance-text { color: var(--dance); }
+.card.dance { flex-direction: row; justify-content: center; gap: .9rem; width: 100%; padding: 1rem; color: #fff; border: 0; background: var(--dance); box-shadow: 0 4px 0 #4c2fb0; text-align: left; }
+.card.dance > span:last-child { display: flex; flex-direction: column; }
+.card.dance .muted { color: #fff; }
+.card.dance .icon { font-size: 2.4rem; line-height: 1; }
+.card.dance .icon .sym { filter: brightness(0) invert(1); }
+.grid.modes { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); margin: .2rem 0; }
+.card.mode { text-align: center; line-height: 1.4; }
+.card.mode .icon { font-size: 2.6rem; line-height: 1.2; font-weight: bold; color: var(--dance); }
+.card.mode.on { background: #f3f0ff; border-color: var(--dance); box-shadow: 0 3px 0 var(--dance); }
+.btn.pill .muted { font-weight: normal; }
+.btn.start { min-width: 14rem; background: var(--dance); border-color: var(--dance); }
+.error .btn { color: var(--ink); font-weight: normal; margin-left: .4rem; }
+
+.stage { position: fixed; top: 0; right: 0; bottom: 0; left: 0; display: flex; flex-direction: column; background: #fff3bf; transition: background-color .4s; overflow: hidden; }
+.stage[data-tone="1"] { background: #d3f9d8; }
+.stage[data-tone="2"] { background: #ffe8cc; }
+.stage[data-tone="3"] { background: #fcc2d7; }
+.stage[data-kind="freeze"] { background: #a5d8ff; transition: none; }
+.stage[data-kind="end"] { background: #ffec99; }
+.stage-bar { display: flex; align-items: center; gap: .5rem; padding: .5rem .7rem; }
+.stage-bar .btn { background: rgba(255, 255, 255, .75); border-color: transparent; }
+.stage-bar .btn .sym { width: 1.4em; height: 1.4em; margin: 0; }
+.stage-progress { flex: 1; height: 12px; border-radius: 6px; background: rgba(74, 55, 40, .15); overflow: hidden; }
+.stage-progress i { display: block; height: 100%; width: 0; background: var(--dance); border-radius: 6px; }
+.stage-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.stage-floor { flex: 1.25; min-height: 0; position: relative; }
+.dancers { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: visible; }
+.stage-words { position: relative; }
+.stage[data-kind="freeze"] .dancers { filter: saturate(.55); }
+.stage-words { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: .3rem 1rem .8rem; }
+.stage-words p { margin: 0; }
+.stage-en { font-size: 9vw; font-size: clamp(1.9rem, 9vw, 5.5rem); font-weight: bold; line-height: 1.15; overflow-wrap: anywhere; }
+.stage-th { font-size: 6.5vw; font-size: clamp(1.5rem, 6.5vw, 4rem); line-height: 1.5; color: #5f3dc4; font-weight: bold; }
+.stage[data-kind="freeze"] .stage-en { color: #1864ab; }
+.stage-num { font-size: 22vmin; font-weight: bold; line-height: 1; color: var(--primary); min-height: 0; }
+.stage-num:empty, .stage-sum:empty, .stage-next:empty { display: none; }
+.stage-num.pop { animation: pop .25s ease-out; }
+@keyframes pop { from { transform: scale(1.35); } to { transform: scale(1); } }
+.stage[data-kind="count"] .stage-en { font-size: 5vw; font-size: clamp(1.3rem, 5vw, 2.6rem); }
+.stage[data-kind="count"] .stage-th { font-size: 4vw; font-size: clamp(1.1rem, 4vw, 2rem); }
+.stage-sum { font-size: 1.6rem; font-weight: bold; color: var(--math); }
+.stage-beats { display: flex; gap: .6rem; margin: .7rem 0 .3rem; }
+.stage-beats i { width: 18px; height: 18px; border-radius: 50%; background: rgba(74, 55, 40, .2); }
+.stage-beats i.on { background: var(--primary); transform: scale(1.35); }
+.stage-next { color: var(--muted); font-size: 1.1rem; }
+.stage-paused { position: absolute; top: 0; right: 0; bottom: 0; left: 0; display: flex; align-items: center; justify-content: center; background: rgba(255, 249, 236, .8); }
+.stage-paused[hidden] { display: none; }
+@media (orientation: landscape) {
+  .stage-body { flex-direction: row; }
+  .stage-floor { flex: 1.15; }
+  .stage-en { font-size: 5.6vw; font-size: clamp(1.9rem, 5.6vw, 6rem); }
+  .stage-th { font-size: 4vw; font-size: clamp(1.5rem, 4vw, 4.2rem); }
+  .stage-sum { font-size: 2.6vw; }
+  .stage-next { font-size: 1.8vw; font-size: clamp(1rem, 1.8vw, 2rem); }
+}
