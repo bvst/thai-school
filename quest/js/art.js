@@ -272,6 +272,8 @@
     shadow(c, x, y, 12);
     c.save(); c.translate(x, y);
     if (L.extra === 'backpack' && !back) box(c, -12, -37 - bob, 24, 18, '#2f9e44', 5);
+    // Long hair hangs behind the shoulders, so from the front it is drawn before the body.
+    if (L.hair === 'long' && !back) box(c, -12, -55 - bob, 24, 30, L.hairColor, 7);
     // legs and shoes
     if (L.long) {
       box(c, -6, -5, 5, 4, skin); box(c, 1, -5, 5, 4, skin);
@@ -298,7 +300,7 @@
     if (L.extra === 'backpack' && back) box(c, -8, -36 - bob, 16, 15, '#2f9e44', 4);
     // head
     var hy = -47 - bob;
-    if (L.hair === 'long') box(c, -11, hy - 2, 22, 20, L.hairColor, 6);
+    if (L.hair === 'long' && back) box(c, -11, hy - 2, 22, 22, L.hairColor, 6);
     if (L.hair === 'bob') box(c, -11.5, hy - 4, 23, 16, L.hairColor, 6);
     if (L.hair === 'bun') ell(c, 0, hy - 12, 5, 4.5, L.hairColor);
     ell(c, 0, hy, 10.5, 10.5, L.hair === 'bald' ? skin : L.hairColor);
