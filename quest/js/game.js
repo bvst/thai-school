@@ -1,7 +1,7 @@
 /* The quest game: walking, talking to villagers, quests, saving. */
 (function () {
   'use strict';
-  var W = QG_WORLD, A = QG_ART, Q = QG_QUESTS, CLIPS = window.QG_AUDIO || {};
+  var W = QG_WORLD, A = QG_ART, Q = QG_QUESTS, SND = QG_SOUND, CLIPS = window.QG_AUDIO || {};
   var TS = A.TS, T = Q.T;
   var KEY = 'rianSanukQuest.v1';
   var $ = function (id) { return document.getElementById(id); };
@@ -17,7 +17,7 @@
     sureNew: 'กดอีกครั้งเพื่อลบความคืบหน้า|Press again to erase progress',
     howTo: 'แตะที่พื้นเพื่อเดิน แตะที่คนเพื่อคุย|Tap the ground to walk. Tap a person to talk.',
     next: 'ต่อไป|Next', right: 'ถูกต้อง!|Correct!', tryAgain: 'ยังไม่ถูก ลองอีกครั้งนะ|Not quite. Try again.',
-    listen: 'ฟังอีกครั้ง|Listen again', menu: 'ภารกิจ|Quests', close: 'ปิด|Close', sound: 'เสียง|Sound', on: 'เปิด|On', off: 'ปิด|Off',
+    listen: 'ฟังอีกครั้ง|Listen again', menu: 'ภารกิจ|Quests', close: 'ปิด|Close', sound: 'เสียง|Sound', music: 'เพลง|Music', on: 'เปิด|On', off: 'ปิด|Off',
     quests: 'ภารกิจทั้งหมด|All quests', notYet: 'ยังไม่ได้ทำ|Not done yet', toTitle: 'กลับหน้าแรก|Back to title',
     objStart: 'ไปคุยกับยายที่หน้าบ้าน|Talk to Grandma in front of the house',
     objFree: 'หาคนที่มีเครื่องหมาย ! แล้วช่วยงาน|Find someone with a ! and help them',
@@ -44,11 +44,11 @@
   }
 
   // ---------- saved state ----------
-  function fresh() { return { v: 1, lang: 'th', sound: true, hero: 'girl', level: 1, started: false, flags: { jars: {} }, quests: {}, x: W.START.x, y: W.START.y }; }
+  function fresh() { return { v: 1, lang: 'th', sound: true, music: true, hero: 'girl', level: 1, started: false, flags: { jars: {} }, quests: {}, x: W.START.x, y: W.START.y }; }
   var S = fresh();
   try {
     var saved = JSON.parse(localStorage.getItem(KEY));
-    if (saved && saved.v === 1) { S = saved; S.flags = S.flags || {}; S.flags.jars = S.flags.jars || {}; S.quests = S.quests || {}; }
+    if (saved && saved.v === 1) { S = saved; S.flags = S.flags || {}; S.flags.jars = S.flags.jars || {}; S.quests = S.quests || {}; if (S.music === undefined) S.music = true; }
   } catch (e) { /* no storage: play without saving */ }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* ignore */ } }
 
@@ -76,27 +76,35 @@
   }
 
   // ---------- sound ----------
-  var player = null, audioCtx = null;
+  // Music and effects are made by js/sound.js; the recorded English lines are played here.
+  var player = null;
   function speak(text) {
     var src = CLIPS[text];
     if (!src || !S.sound) return;
-    try { player = player || new Audio(); player.src = src; var p = player.play(); if (p && p.catch) p.catch(function () {}); } catch (e) { /* optional */ }
-  }
-  function beep(kind) {
-    if (!S.sound) return;
     try {
-      var AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = audioCtx || new AC();
-      var notes = { right: [660, 880], wrong: [200], get: [523, 659, 784, 1047], step: [440] }[kind];
-      notes.forEach(function (f, i) {
-        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), at = audioCtx.currentTime + i * 0.11;
-        o.frequency.value = f; o.type = kind === 'wrong' ? 'triangle' : 'sine';
-        g.gain.setValueAtTime(0.14, at); g.gain.exponentialRampToValueAtTime(0.001, at + 0.25);
-        o.connect(g); g.connect(audioCtx.destination); o.start(at); o.stop(at + 0.25);
-      });
-    } catch (e) { /* optional */ }
+      player = player || new Audio();
+      player.onended = player.onerror = player.onpause = function () { SND.duck(false); };
+      player.src = src;
+      SND.duck(true); // the music steps back while someone is speaking
+      var p = player.play(); if (p && p.catch) p.catch(function () { SND.duck(false); });
+    } catch (e) { SND.duck(false); }
   }
+  function beep(kind) { SND.play(kind); }
+  function syncSound() {
+    SND.set(S.sound, S.music);
+    SND.scene(S.flags.fair ? 'fair' : 'village', !!active && screen === 'play', !!S.flags.fair);
+  }
+  // Browsers only allow sound after the first tap or key press.
+  ['pointerdown', 'keydown'].forEach(function (ev) { window.addEventListener(ev, function () { SND.start(); }, true); });
+  document.addEventListener('visibilitychange', function () {
+    SND.pause(document.hidden);
+    try { if (document.hidden && player) player.pause(); } catch (e) { /* ignore */ }
+  });
+  // Every button gives a small tap; answers have their own right and wrong sounds.
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest ? e.target.closest('button') : null;
+    if (b && !b.classList.contains('choice')) beep('tap');
+  });
 
   // ---------- quests ----------
   function questsOf(giver) { return Q.QUESTS.filter(function (q) { return q.giver === giver; }); }
@@ -143,6 +151,7 @@
     var r = function () { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
     if (q.id === 'health') S.flags.jars = {};
     active = { quest: q, steps: q.build(S.level, r, S.hero), i: 0, mistakes: 0, collected: {} };
+    beep('quest');
     runSteps();
   }
   function advance() { active.i++; }
@@ -158,8 +167,8 @@
     updateHud();
   }
   function applyFlag(f) {
-    if (f === 'buffalo') S.flags.buffalo = true;
-    if (f === 'flag') S.flags.flag = true;
+    if (f === 'buffalo') { S.flags.buffalo = true; beep('moo'); }
+    if (f === 'flag') { S.flags.flag = true; beep('flag'); }
     if (f === 'escort') escort = true;
     if (f === 'arrived') { escort = false; S.flags.touristAtTemple = true; }
     syncBlocks(); save();
@@ -180,9 +189,9 @@
   function interact(id) {
     if (dialogOpen) return;
     var st = currentStep();
-    if (st && st.t === 'go' && st.to === id) { beep('step'); advance(); runSteps(); return; }
+    if (st && st.t === 'go' && st.to === id) { beep('go'); advance(); runSteps(); return; }
     if (st && st.t === 'collect' && st.ids.indexOf(id) >= 0 && !active.collected[id]) {
-      active.collected[id] = true; S.flags.jars[id] = true; beep('step');
+      active.collected[id] = true; S.flags.jars[id] = true; beep('splash');
       var n = Object.keys(active.collected).length;
       toast(tx('jarDone', { n: n }));
       if (n >= st.ids.length) { advance(); runSteps(); }
@@ -190,13 +199,15 @@
       return;
     }
     if (npcById[id]) { talk(id); return; }
-    if (id === 'thui') return;
+    if (id === 'thui') { beep('moo'); return; }
+    if (id === 'well' || id === 'pond') beep('splash');
     var key = id.indexOf('jar') === 0 ? (S.flags.jars[id] ? 'jarIdle' : 'idle_jar') : 'idle_' + id;
     showPanel({ who: null, name: L(pointById[id].name), text: tx(key) }, [{ label: tx('close'), primary: true, act: closeDialog }]);
   }
 
   function talk(id) {
     var name = L(npcById[id].name);
+    beep('talk');
     if (active) {
       var q = active.quest, st = currentStep();
       var text = q.giver === id && st && st.hint ? L(st.hint) : tx('busy', { who: L(npcById[q.giver].name) });
@@ -220,6 +231,7 @@
 
   function startFair() {
     S.flags.fair = true; save();
+    beep('gong');
     showPanel({ who: 'monk', name: L(npcById.monk.name), text: tx('fair1') }, [{
       label: tx('next'), primary: true, act: function () {
         beep('get');
@@ -322,10 +334,12 @@
         (d ? '★'.repeat(d.stars) + '☆'.repeat(3 - d.stars) : tx('notYet')) + '</i></li>';
     });
     h += '</ul><div class="row"><button class="btn" id="mSound">' + tx('sound') + ': ' + tx(S.sound ? 'on' : 'off') + '</button>' +
+      '<button class="btn" id="mMusic"' + (S.sound ? '' : ' disabled') + '>' + tx('music') + ': ' + tx(S.music && S.sound ? 'on' : 'off') + '</button>' +
       '<button class="btn" id="mLevel">' + tx(S.level === 1 ? 'level1' : 'level2') + '</button>' +
       '<button class="btn" id="mTitle">' + tx('toTitle') + '</button><button class="btn primary" id="mClose">' + tx('close') + '</button></div>';
     $('menu').innerHTML = h; $('menu').hidden = false;
     $('mSound').onclick = function () { S.sound = !S.sound; save(); showMenu(); };
+    $('mMusic').onclick = function () { S.music = !S.music; save(); showMenu(); };
     $('mLevel').onclick = function () { if (!active) { S.level = S.level === 1 ? 2 : 1; save(); showMenu(); } };
     $('mTitle').onclick = function () { $('menu').hidden = true; showTitle(); };
     $('mClose').onclick = function () { $('menu').hidden = true; };
@@ -355,7 +369,7 @@
       $('tStart').onclick = function () { S.started = true; save(); el.hidden = true; screen = 'play'; updateHud(); };
       if ($('tNew')) $('tNew').onclick = function () {
         if (!armed) { armed = true; render(); return; }
-        var keep = { lang: S.lang, sound: S.sound, hero: S.hero, level: S.level };
+        var keep = { lang: S.lang, sound: S.sound, music: S.music, hero: S.hero, level: S.level };
         S = fresh(); Object.keys(keep).forEach(function (k) { S[k] = keep[k]; });
         hero.x = S.x; hero.y = S.y; hero.path = []; trail = []; active = null; escort = false; flagUp = 0; fairGlow = 0;
         syncBlocks(); save(); armed = false; render(); updateHud();
@@ -409,8 +423,10 @@
     if (W.walkable(nx, ny)) { hero.path = [[nx, ny]]; pending = null; }
   }
 
+  var walked = 0;
   function update(dt) {
     time += dt;
+    syncSound();
     if (S.flags.flag && flagUp < 1) flagUp = Math.min(1, flagUp + dt * 0.6);
     if (S.flags.fair && fairGlow < 1) fairGlow = Math.min(1, fairGlow + dt * 0.4);
     if (screen !== 'play' || dialogOpen) { hero.moving = false; return; }
@@ -422,6 +438,11 @@
       else { hero.x += dx / d * stepLen; hero.y += dy / d * stepLen; }
       var last = trail[trail.length - 1];
       if (!last || Math.abs(last.x - hero.x) + Math.abs(last.y - hero.y) > 0.08) { trail.push({ x: hero.x, y: hero.y }); if (trail.length > 80) trail.shift(); }
+      walked += Math.min(d, stepLen);
+      if (walked >= 0.55) { // a footstep about every half tile, and Thui's bell when he is following
+        walked = 0; beep('step');
+        if (S.flags.buffalo && Math.random() < 0.3) beep('bell');
+      }
       if (!hero.path.length) {
         hero.moving = false; S.x = hero.x; S.y = hero.y; save();
         if (pending) { var id = pending; pending = null; face(posOf(id)); interact(id); }
@@ -508,6 +529,7 @@
   function fireworks() {
     if (Math.random() < 0.04 && sparks.length < 240) {
       var cx = (10 + Math.random() * 9) * TS, cy = (1 + Math.random() * 3) * TS, col = ['#ffd43b', '#ff8787', '#74c0fc', '#8ce99a', '#f783ac'][Math.floor(Math.random() * 5)];
+      beep('firework');
       for (var i = 0; i < 26; i++) { var a = i / 26 * Math.PI * 2, v = 40 + Math.random() * 50; sparks.push({ x: cx, y: cy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, col: col }); }
     }
     sparks = sparks.filter(function (s) { return s.life > 0; });
@@ -553,6 +575,6 @@
   // Used by the automated play-through test.
   window.QG = {
     state: function () { return { S: S, active: active ? { id: active.quest.id, i: active.i, step: currentStep() } : null, dialogOpen: dialogOpen, hero: hero, target: targetOfStep(), escort: escort }; },
-    walkTo: walkTo, interact: interact, posOf: posOf
+    walkTo: walkTo, interact: interact, posOf: posOf, sound: SND
   };
 })();

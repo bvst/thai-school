@@ -113,8 +113,12 @@ lanterns start the fair.
 - Tap the ground to walk and tap a person to talk; arrow keys also work. A red arrow points to the next place to go.
 - Thai / English interface. Works offline like the main app; progress is saved on the device.
 - Everything on screen is drawn in code (`quest/js/art.js`); the characters are our own designs.
+- Music and sound effects are made by the device itself (`quest/js/sound.js`), so there are no sound files: a slow flute
+  tune in the village, drums and shakers joining in during a quest, a quick festive tune once the fair starts, birds by
+  day and crickets at night, plus footsteps, Thui's bell and moo, splashes, a gong, fireworks and jingles for right
+  answers and finished quests. The Quests menu has separate switches for sound and music.
 - Anna's lines and the right replies are recorded with the same open-source English voice
   (`python quest/tools/build-audio.py path/to/en_US-libritts_r-medium.onnx`). The Thai text is not spoken.
 
 Files: `quest/js/quests.js` (quests and question pools), `quest/js/world.js` (the map), `quest/js/art.js` (drawings),
-`quest/js/game.js` (the game itself).
+`quest/js/sound.js` (music and sound effects), `quest/js/game.js` (the game itself).
