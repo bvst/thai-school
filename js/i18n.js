@@ -18,7 +18,12 @@
       tLast: 'เล่นล่าสุด', tExport: 'ดาวน์โหลดไฟล์ CSV', tDelete: 'ลบ',
       tConfirm: 'ลบข้อมูลของ {name} ใช่หรือไม่? ลบแล้วกู้คืนไม่ได้',
       tNote: 'ข้อมูลเก็บไว้ในเครื่องนี้เท่านั้น ไม่ต้องใช้อินเทอร์เน็ต',
-      sound: 'เสียง', picture: 'ภาพที่ {n}', never: '-'
+      sound: 'เสียง', picture: 'ภาพที่ {n}', never: '-',
+      dance: 'เต้นกันเถอะ', danceSub: 'เปิดบนจอให้ทั้งห้องเต้นตาม ไม่ต้องใช้อินเทอร์เน็ต', danceCard: 'ทั้งห้องเต้นด้วยกัน',
+      dMode: 'เลือกแบบ', dSong: 'เพลง', dSpeed: 'ความเร็ว', dLength: 'ความยาว', dMin: '{n} นาที',
+      dLevel: 'ตัวเลข', dCountLang: 'นับเป็นภาษา', dStart: 'เริ่มเต้น', dPause: 'หยุดชั่วคราว', dResume: 'เต้นต่อ',
+      dNext: 'ท่าต่อไป:', dFull: 'เต็มจอ', dSoundOff: 'เสียงปิดอยู่ จะไม่มีเพลง', dSoundOn: 'เปิดเสียง',
+      dDone: 'เก่งมาก ทุกคน!', dDoneSub: 'พักหายใจ ดื่มน้ำ แล้วเต้นอีกรอบไหม', dAgain: 'เต้นอีกครั้ง', dChange: 'เลือกแบบอื่น'
     },
     en: {
       appName: 'Rian Sanuk', tagline: 'Practise Thai, maths and English',
@@ -36,7 +41,13 @@
       tLast: 'Last played', tExport: 'Download CSV file', tDelete: 'Delete',
       tConfirm: 'Delete all data for {name}? This cannot be undone.',
       tNote: 'Data is kept on this device only. No internet is needed.',
-      sound: 'Sound', picture: 'Picture {n}', never: '-'
+      sound: 'Sound', picture: 'Picture {n}', never: '-',
+      dance: 'Let’s dance', danceSub: 'Put it on a screen and the whole class dances along. No internet needed.', danceCard: 'The whole class together',
+      dMode: 'Choose a dance', dSong: 'Song', dSpeed: 'Speed', dLength: 'Length', dMin: '{n} min',
+      dLevel: 'Numbers', dCountLang: 'Count in', dStart: 'Start dancing', dPause: 'Pause', dResume: 'Keep dancing',
+      dNext: 'Next:', dFull: 'Full screen', dSoundOff: 'Sound is off, so there will be no music.', dSoundOn: 'Turn sound on',
+      dDone: 'Well done, everyone!', dDoneSub: 'Catch your breath, drink some water. One more dance?', dAgain: 'Dance again', dChange: 'Choose another dance'
     }
   };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.TS_I18N;
 })(typeof self !== 'undefined' ? self : globalThis);
