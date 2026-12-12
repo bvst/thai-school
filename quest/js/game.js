@@ -186,8 +186,10 @@
   }
 
   // ---------- talking ----------
+  var talkingTo = null; // where the person or thing last spoken to stands
   function interact(id) {
     if (dialogOpen) return;
+    talkingTo = posOf(id) || null;
     var st = currentStep();
     if (st && st.t === 'go' && st.to === id) { beep('go'); advance(); runSteps(); return; }
     if (st && st.t === 'collect' && st.ids.indexOf(id) >= 0 && !active.collected[id]) {
@@ -465,15 +467,31 @@
     view.w = cw / view.scale; view.h = ch / view.scale;
   }
   function feet(x, y) { return { x: (x + 0.5) * TS, y: (y + 0.86) * TS }; }
+  // The hero is kept a little above the middle of the screen. The view only moves for a message box
+  // when the box would cover the hero or the person being spoken to, and then it glides, never jumps.
+  var LOOK = 0.12, shiftNow = 0, shiftAt = 0;
+  function camShift(heroOnScreen) { // heroOnScreen: how far down the view the hero's feet are before any shift
+    var want = 0, t = performance.now(), dt = Math.min(0.05, (t - shiftAt) / 1000);
+    shiftAt = t;
+    if (dialogOpen && !$('dlg').hidden) {
+      var boxTop = $('dlg').getBoundingClientRect().top / view.scale;                   // in the same units as the view
+      var low = Math.max(0, talkingTo ? talkingTo.y - hero.y : 0) * TS + 0.35 * TS;    // room for the person, if they stand below
+      want = Math.max(0, Math.min(view.h * 0.4, heroOnScreen + low - boxTop));
+    }
+    shiftNow += (want - shiftNow) * Math.min(1, dt * 7);
+    if (Math.abs(want - shiftNow) < 0.3) shiftNow = want;
+    return shiftNow;
+  }
 
   function render() {
     var k = view.scale * view.dpr;
     ctx.setTransform(k, 0, 0, k, 0, 0);
-    var hp = feet(hero.x, hero.y), look = dialogOpen ? 0.3 : 0.12;
+    var hp = feet(hero.x, hero.y);
     cam.x = Math.max(0, Math.min(W.W * TS - view.w, hp.x - view.w / 2));
-    cam.y = Math.max(0, Math.min(W.H * TS - view.h, hp.y - view.h * (0.5 - look)));
+    cam.y = Math.max(0, Math.min(W.H * TS - view.h, hp.y - view.h * (0.5 - LOOK)));
     if (view.w > W.W * TS) cam.x = (W.W * TS - view.w) / 2;
     if (view.h > W.H * TS) cam.y = (W.H * TS - view.h) / 2;
+    cam.y += camShift(hp.y - cam.y); // may show a little grass past the edge of the map rather than hide the speaker
     ctx.fillStyle = '#2f8f46'; ctx.fillRect(0, 0, view.w, view.h);
     ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
     var x0 = Math.max(0, Math.floor(cam.x / TS)), x1 = Math.min(W.W - 1, Math.ceil((cam.x + view.w) / TS));
@@ -575,6 +593,7 @@
   // Used by the automated play-through test.
   window.QG = {
     state: function () { return { S: S, active: active ? { id: active.quest.id, i: active.i, step: currentStep() } : null, dialogOpen: dialogOpen, hero: hero, target: targetOfStep(), escort: escort }; },
-    walkTo: walkTo, interact: interact, posOf: posOf, sound: SND
+    walkTo: walkTo, interact: interact, posOf: posOf, sound: SND,
+    camY: function () { return cam.y * view.scale; }, heroScreenY: function () { return (feet(hero.x, hero.y).y - cam.y) * view.scale; }
   };
 })();
