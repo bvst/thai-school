@@ -16,7 +16,10 @@ It needs no internet, no accounts and no installation, and runs on phones, table
 
 - 17 activities, 49 levels; each level is marked with the grades it suits and the one that fits the pupil is highlighted.
 - Rounds of 10 questions, up to 3 stars per level.
-- Many pupils can share one device: each picks their own name and picture.
+- Open and play: the first visit goes straight to the subjects, with no name or sign-up. The pupil can tap their grade at the top.
+- Many pupils can still share one device: "Add or switch pupil" lets each have their own name, picture and stars.
+- Install help: on Android the home screen shows an "Install the app" button; on iPhone and iPad it shows the Safari steps.
+  One visit to the main app also downloads the quest game, so both work offline afterwards.
 - Thai / English interface switch on every screen.
 - Recorded voices for every Thai and English word, letter and sentence (467 clips, 4 MB) ship with the app, so speech works offline.
 - English is spoken automatically when a question appears, so pupils always hear the word. Grammar sentences are spoken after answering, because hearing them first would give the answer away. The speaker button in the top bar turns this off.

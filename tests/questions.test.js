@@ -127,3 +127,16 @@ test('no device emoji are left in the app', () => {
     });
   }
 });
+
+test('both apps ship the same install helper and valid home-screen icons', () => {
+  const a = fs.readFileSync(path.join(__dirname, '..', 'js', 'install.js'), 'utf8');
+  const b = fs.readFileSync(path.join(__dirname, '..', 'quest', 'js', 'install.js'), 'utf8');
+  assert.strictEqual(a, b);
+  for (const dir of ['', 'quest']) {
+    const m = JSON.parse(fs.readFileSync(path.join(__dirname, '..', dir, 'manifest.webmanifest'), 'utf8'));
+    for (const size of ['192x192', '512x512']) assert.ok(m.icons.some(i => i.sizes === size && i.type === 'image/png'), `${dir} ${size}`);
+    for (const i of m.icons) assert.ok(fs.statSync(path.join(__dirname, '..', dir, i.src)).size > 300, i.src);
+    const sw = fs.readFileSync(path.join(__dirname, '..', dir, 'sw.js'), 'utf8');
+    for (const f of ['js/install.js', 'icons/icon-192.png']) assert.ok(sw.includes(`'${f}'`), `${dir}/sw.js caches ${f}`);
+  }
+});

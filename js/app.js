@@ -109,15 +109,31 @@
       '</header>';
   }
 
+  function pupilName(p) { return p.name || t('pupil'); }
+
+  /** A card that offers to put the app on the home screen, in whatever way this phone allows. */
+  function installCard() {
+    var state = window.TS_INSTALL ? TS_INSTALL.state() : 'none';
+    if (state === 'none' || state === 'installed' || S.data.installHidden) return '';
+    var body = state === 'prompt'
+      ? '<p>' + t('iPrompt') + '</p><p class="row"><button class="btn primary" data-a="install">' + sym('download') + ' ' + t('iButton') + '</button>'
+      : '<p>' + t(state === 'ios' ? 'iIos' : 'iManual') + '</p><p class="row">';
+    return '<section class="install" aria-label="' + t('iTitle') + '"><h2>' + t('iTitle') + '</h2>' + body +
+      '<button class="btn ghost" data-a="installHide">' + t('iHide') + '</button></p></section>';
+  }
+  function questCard() {
+    return '<a class="card quest-link" href="quest/index.html"><b>' + t('questTitle') + '</b><span class="muted">' + t('questSub') + '</span></a>';
+  }
+
   function vProfiles() {
     var h = header() + '<main><h1>' + t('who') + '</h1><p class="sub">' + t('tagline') + '</p><div class="grid">';
     S.data.pupils.forEach(function (p) {
       h += '<button class="card pupil" data-a="pick" data-id="' + p.id + '">' +
-        '<span class="avatar">' + avatar(p.avatar) + '</span><b>' + esc(p.name) + '</b>' +
+        '<span class="avatar">' + avatar(p.avatar) + '</span><b>' + esc(pupilName(p)) + '</b>' +
         '<span class="muted">' + gradeLabel(p.grade) + ' · ' + starCount(S.totals(p).stars) + '</span></button>';
     });
     h += '<button class="card pupil add" data-a="go" data-to="add"><span class="avatar">' + sym('add') + '</span><b>' + t('addPupil') + '</b></button>';
-    h += '</div>' + danceCard('profiles');
+    h += '</div>' + danceCard('profiles') + installCard();
     return h + '<p class="center"><button class="btn ghost" data-a="go" data-to="teacher">' + sym('teacher') + ' ' + t('teacher') + '</button></p></main>';
   }
 
@@ -142,14 +158,18 @@
   function vHome() {
     var p = S.current(), tot = S.totals(p);
     var h = header() + '<main><div class="hello"><span class="avatar">' + avatar(p.avatar) + '</span><div><h1>' +
-      t('hello', { name: esc(p.name) }) + '</h1><p class="sub">' + gradeLabel(p.grade) + ' · ' + starCount(tot.stars) + ' / ' + S.maxStars() +
-      '</p></div></div><p class="sub">' + t('choose') + '</p><div class="grid">';
+      (p.name ? t('hello', { name: esc(p.name) }) : t('helloNoName')) + '</h1><p class="sub">' + starCount(tot.stars) + ' / ' + S.maxStars() +
+      '</p></div></div><div class="grade-row" role="group" aria-label="' + t('myGrade') + '"><span>' + t('myGrade') + '</span>';
+    for (var g = 1; g <= 6; g++) {
+      h += '<button class="btn pill' + (p.grade === g ? ' on' : '') + '" data-a="setGrade" data-g="' + g + '" aria-pressed="' + (p.grade === g) + '">' + gradeLabel(g) + '</button>';
+    }
+    h += '</div>' + installCard() + '<p class="sub">' + t('choose') + '</p><div class="grid">';
     D.SUBJECTS.forEach(function (s) {
       h += '<button class="card subject ' + s.id + '" data-a="subject" data-id="' + s.id + '">' +
         '<span class="icon">' + icon(s.icon) + '</span><b>' + L(s.name) + '</b>' +
         '<span class="muted">' + starCount(tot.bySubject[s.id] || 0) + '</span></button>';
     });
-    h += '</div>' + danceCard('home');
+    h += '</div>' + questCard() + danceCard('home');
     return h + '<p class="center"><button class="btn ghost" data-a="go" data-to="profiles">' + t('switchPupil') + '</button></p></main>';
   }
 
@@ -257,7 +277,7 @@
     h += '<th>' + t('tRounds') + '</th><th>' + t('tLast') + '</th><th></th></tr></thead><tbody>';
     S.data.pupils.forEach(function (p) {
       var tot = S.totals(p);
-      h += '<tr><td>' + avatar(p.avatar) + ' ' + esc(p.name) + '</td><td>' + gradeLabel(p.grade) + '</td><td>' + starCount(tot.stars) + '</td>';
+      h += '<tr><td>' + avatar(p.avatar) + ' ' + esc(pupilName(p)) + '</td><td>' + gradeLabel(p.grade) + '</td><td>' + starCount(tot.stars) + '</td>';
       D.SUBJECTS.forEach(function (s) { h += '<td>' + (tot.bySubject[s.id] || 0) + '</td>'; });
       h += '<td>' + tot.plays + '</td><td>' + dateStr(tot.last) + '</td>' +
         '<td><button class="btn small danger" data-a="del" data-id="' + p.id + '">' + t('tDelete') + '</button></td></tr>';
@@ -272,7 +292,7 @@
       Object.keys(p.results).sort().forEach(function (key) {
         var parts = key.split(':'), a = Q.byId[parts[0]], r = p.results[key];
         if (!a) return;
-        rows.push([p.name, p.grade, a.subject, L(a.name), parts[1], r.best, Q.ROUND_SIZE, r.stars, r.plays,
+        rows.push([pupilName(p), p.grade, a.subject, L(a.name), parts[1], r.best, Q.ROUND_SIZE, r.stars, r.plays,
           new Date(r.last).toISOString().slice(0, 10)]);
       });
     });
@@ -374,6 +394,12 @@
     lang: function () { keepName(); S.data.lang = S.data.lang === 'th' ? 'en' : 'th'; S.save(); render(); },
     sound: function () { keepName(); S.data.sound = !S.data.sound; S.save(); render(); },
     pick: function (d) { S.data.current = d.id; S.save(); go('home'); },
+    setGrade: function (d) {
+      S.current().grade = +d.g; S.save(); render();
+      var on = root.querySelector('.grade-row .on'); if (on) on.focus();
+    },
+    install: function () { TS_INSTALL.install(); },
+    installHide: function () { S.data.installHidden = true; S.save(); render(); },
     fGrade: function (d) { keepName(); st.form.grade = +d.g; render(); },
     fAvatar: function (d) { keepName(); st.form.avatar = d.v; render(); },
     fSave: function () {
@@ -434,7 +460,7 @@
     },
     del: function (d) {
       var p = S.data.pupils.filter(function (x) { return x.id === d.id; })[0];
-      if (p && window.confirm(t('tConfirm', { name: p.name }))) { S.removePupil(p.id); render(); }
+      if (p && window.confirm(t('tConfirm', { name: pupilName(p) }))) { S.removePupil(p.id); render(); }
     },
     csv: function () {
       var blob = new Blob(['﻿' + buildCsv()], { type: 'text/csv;charset=utf-8' });
@@ -456,8 +482,14 @@
 
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     navigator.serviceWorker.register('sw.js').catch(function () { /* offline cache is optional */ });
+    // Also fetch the quest game now, so one visit makes both work offline.
+    navigator.serviceWorker.register('quest/sw.js', { scope: 'quest/' }).catch(function () { /* optional */ });
   }
+  if (window.TS_INSTALL) TS_INSTALL.onChange(function () { if (st.screen === 'home' || st.screen === 'profiles') render(); });
 
-  st.screen = 'profiles'; // shared devices: always ask who is learning
+  // Open and play: a first-time pupil needs no name or sign-up. A device shared by several pupils asks who is learning.
+  if (!S.data.pupils.length) S.addPupil('', 1, AVATARS[0]);
+  if (S.data.pupils.length === 1) { S.data.current = S.data.pupils[0].id; st.screen = 'home'; }
+  else st.screen = 'profiles';
   render();
 })();

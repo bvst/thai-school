@@ -63,3 +63,5 @@ html, body { height: 100%; margin: 0; overflow: hidden; background: #2f8f46; col
   #obj { order: 5; flex-basis: 100%; }
   #toast { top: 6.6rem; }
 }
+
+.applink { color: #1864ab; font-weight: bold; }

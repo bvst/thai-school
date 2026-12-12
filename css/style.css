@@ -197,3 +197,12 @@ td .sym { width: 1.6em; height: 1.6em; }
   .stage-sum { font-size: 2.6vw; }
   .stage-next { font-size: 1.8vw; font-size: clamp(1rem, 1.8vw, 2rem); }
 }
+
+/* Open-and-play home screen: grade picker, link to the quest game, install help. */
+.grade-row { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .8rem 0 .2rem; }
+.grade-row > span { font-weight: bold; margin-right: .2rem; }
+.grade-row .btn { min-height: 44px; padding: .3rem .8rem; }
+a.card.quest-link { text-decoration: none; align-items: flex-start; text-align: left; padding: .9rem 1rem; margin: .8rem 0; background: #e6f4e1; border-color: #9fcf8c; box-shadow: 0 3px 0 #9fcf8c; }
+.install { background: #fff; border: 2px dashed #f08c00; border-radius: 16px; padding: .8rem 1rem; margin: 1rem 0; }
+.install h2 { margin: 0 0 .2rem; font-size: 1.05rem; }
+.install p { margin: .3rem 0; }

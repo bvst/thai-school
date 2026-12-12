@@ -15,6 +15,10 @@
     pickLevel: 'เลือกระดับ|Choose a level', level1: 'ป.3 – ป.4|Grades 3–4', level2: 'ป.5 – ป.6|Grades 5–6',
     start: 'เริ่มเล่น|Start', cont: 'เล่นต่อ|Continue', newGame: 'เริ่มใหม่|New game',
     sureNew: 'กดอีกครั้งเพื่อลบความคืบหน้า|Press again to erase progress',
+    iButton: 'ติดตั้งเกมบนเครื่องนี้|Install the game on this phone',
+    iIos: 'ติดตั้งบน iPhone หรือ iPad: เปิดหน้านี้ใน Safari แตะปุ่มแชร์ (สี่เหลี่ยมที่มีลูกศรชี้ขึ้น) แล้วเลือก "เพิ่มไปยังหน้าจอโฮม"|To install on iPhone or iPad: open this page in Safari, tap the Share button (a square with an arrow pointing up), then choose "Add to Home Screen".',
+    iManual: 'ติดตั้ง: แตะเมนูของเบราว์เซอร์ (จุดสามจุด) แล้วเลือก "ติดตั้งแอป" หรือ "เพิ่มไปยังหน้าจอหลัก"|To install: tap the browser menu (three dots), then choose "Install app" or "Add to Home screen".',
+    toApp: 'ไปที่แอปฝึกทักษะ เรียนสนุก|Go to the Rian Sanuk practice app',
     howTo: 'แตะที่พื้นเพื่อเดิน แตะที่คนเพื่อคุย|Tap the ground to walk. Tap a person to talk.',
     next: 'ต่อไป|Next', right: 'ถูกต้อง!|Correct!', tryAgain: 'ยังไม่ถูก ลองอีกครั้งนะ|Not quite. Try again.',
     listen: 'ฟังอีกครั้ง|Listen again', menu: 'ภารกิจ|Quests', close: 'ปิด|Close', sound: 'เสียง|Sound', music: 'เพลง|Music', on: 'เปิด|On', off: 'ปิด|Off',
@@ -359,7 +363,12 @@
         '<button class="btn primary big" id="tStart">' + tx(S.started ? 'cont' : 'start') + '</button>' +
         (S.started ? '<button class="btn" id="tNew">' + tx(armed ? 'sureNew' : 'newGame') + '</button>' : '') +
         '<button class="btn" id="tLang">' + (S.lang === 'th' ? 'English' : 'ภาษาไทย') + '</button></div>';
+      var inst = window.TS_INSTALL ? TS_INSTALL.state() : 'none';
+      if (inst === 'prompt') h += '<p><button class="btn" id="tInstall">' + tx('iButton') + '</button></p>';
+      else if (inst === 'ios' || inst === 'manual') h += '<p class="how">' + tx(inst === 'ios' ? 'iIos' : 'iManual') + '</p>';
+      h += '<p><a class="applink" href="../index.html">' + tx('toApp') + '</a></p>';
       var el = $('title'); el.innerHTML = h; el.hidden = false;
+      if ($('tInstall')) $('tInstall').onclick = function () { TS_INSTALL.install(); };
       [].forEach.call(el.querySelectorAll('canvas'), function (cv) {
         var c = cv.getContext('2d'); c.save(); c.scale(1.4, 1.4); A.person(c, 26, 58, cv.dataset.look, { t: 0 }); c.restore();
       });
@@ -376,6 +385,7 @@
       };
     }
     render();
+    if (window.TS_INSTALL && !showTitle.watching) { showTitle.watching = true; TS_INSTALL.onChange(function () { if (screen === 'title') showTitle(); }); }
   }
 
   // ---------- walking ----------
