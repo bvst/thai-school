@@ -142,6 +142,15 @@
       h += '<div class="breath"><div class="circle" id="circle"></div><b id="breathText" aria-live="polite">' + esc(L(step.inText)) + '</b><span class="muted" id="breathRound"></span></div>' +
         '<div aria-live="polite" id="breathDone"></div>';
     }
+    if (step.t === 'pick') { // tap every item that belongs; an item that does not belong gets a gentle note
+      var need = step.items.filter(function (it) { return it.right; }).length, got = Object.keys(s.on).length;
+      canNext = got === need;
+      h += '<div class="chips">' + step.items.map(function (it, i) {
+        return '<button class="btn' + (s.on[i] ? ' on' : '') + '" data-pick="' + i + '" aria-pressed="' + !!s.on[i] + '">' + esc(L(it.text)) + '</button>';
+      }).join('') + '</div><div aria-live="polite">' +
+        (canNext ? '<div class="reply good"><p>' + esc(L(step.reply)) + '</p></div>'
+          : s.slip ? '<div class="reply think"><p>' + esc(L(step.other)) + '</p></div>' : '<p class="muted">' + got + ' / ' + need + '</p>') + '</div>';
+    }
     if (step.t === 'numbers') {
       h += '<div class="numbers">' + C.HELP.map(function (x, i) {
         return '<button class="btn" data-num="' + i + '" aria-expanded="' + !!s.open[i] + '"><span class="num">' + x.number + '</span>' + esc(L(x.name).replace(' ' + x.number, '')) +
@@ -228,6 +237,10 @@
     }
     if (d.feel !== undefined) { if (s.on[d.feel]) delete s.on[d.feel]; else s.on[d.feel] = true; s.any = Object.keys(s.on).length > 0; refresh('[data-feel="' + d.feel + '"]'); return; }
     if (d.person) { if (s.on[d.person]) delete s.on[d.person]; else s.on[d.person] = true; refresh('[data-person="' + d.person + '"]'); return; }
+    if (d.pick !== undefined) {
+      if (step.items[+d.pick].right) { s.on[d.pick] = true; s.slip = false; } else s.slip = true;
+      refresh(Object.keys(s.on).length === step.items.filter(function (it) { return it.right; }).length ? '[data-go="next"]' : '[data-pick="' + d.pick + '"]'); return;
+    }
     if (d.num !== undefined) { s.open[d.num] = !s.open[d.num]; refresh('[data-num="' + d.num + '"]'); return; }
     if (d.key) {
       var want = step.number.charAt(s.typed.length);

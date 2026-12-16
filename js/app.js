@@ -170,7 +170,8 @@
         '<span class="muted">' + starCount(tot.bySubject[s.id] || 0) + '</span></button>';
     });
     h += '</div>' + questCard() + danceCard('home') +
-      '<a class="card safe-link" href="safe/index.html"><b>' + t('safeTitle') + '</b><span class="muted">' + t('safeSub') + '</span></a>';
+      '<a class="card safe-link" href="safe/index.html"><b>' + t('safeTitle') + '</b><span class="muted">' + t('safeSub') + '</span></a>' +
+      '<a class="card safe-link" href="body/index.html"><b>' + t('bodyTitle') + '</b><span class="muted">' + t('bodySub') + '</span></a>';
     return h + '<p class="center"><button class="btn ghost" data-a="go" data-to="profiles">' + t('switchPupil') + '</button></p></main>';
   }
 

@@ -230,7 +230,9 @@
   };
   Object.keys(UI).forEach(function (k) { if (typeof UI[k] === 'string') UI[k] = T(UI[k]); });
 
-  var api = { T: T, HELP: HELP, CAST: CAST, CHAPTERS: CHAPTERS, UI: UI };
+  // make: the step builders, shared with the body-safety game (body/js/content.js).
+  var api = { T: T, HELP: HELP, CAST: CAST, CHAPTERS: CHAPTERS, UI: UI,
+    make: { who: who, story: story, fact: fact, good: good, think: think, choice: choice } };
   root.SAFE_CONTENT = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof self !== 'undefined' ? self : globalThis);

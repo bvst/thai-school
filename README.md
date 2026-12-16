@@ -155,3 +155,29 @@ Social Help Centre 1300, police 191, ambulance 1669.
 
 **Before giving this to children:** the content was written with care but has not been reviewed by a child-protection
 specialist or a Thai teacher. Please have it reviewed first, for example by Childline Thailand or a school counsellor.
+
+## ร่างกายของหนู (My Body Is Mine)
+
+A fourth, separate game in the `body/` folder. Open `body/index.html`. It teaches body safety, so that a child can
+recognise unsafe touch and sexual abuse and knows how to get help. It runs on the Brave to Tell engine
+(`safe/js/app.js`) and supplies only its own stories in `body/js/content.js`.
+
+1. **My body belongs to me** – you may say no to any touch; private parts are those a swimsuit covers, and the mouth;
+   safe care from a parent, doctor or nurse is never a secret.
+2. **Which touches are safe?** – safe, unsafe and confusing touch; "it is only a game"; being shown pictures; the body's
+   warning signs; the person is usually someone the child knows.
+3. **No, Go, Tell** – practising a loud "no", leaving, telling; freezing is normal; requests for pictures online.
+4. **Secrets, gifts and threats** – surprises versus secrets; bribes and "nobody will believe you"; it is never the
+   child's fault, and it is never too late to tell.
+5. **Tell and get help** – the helping hand of five adults, how to begin, telling again, helping a friend, the helplines.
+
+The same safeguards as Brave to Tell apply (nothing saved, no sound, "Leave quickly" and "Get help" on every screen,
+no wrong answers), plus two of its own:
+
+- **Nothing is shown or described.** No scene draws a child with a person who is a risk, and every story stops at the
+  moment of choice. The tests enforce this.
+- **Classroom-level words only**, with no frightening detail.
+
+It follows widely used body-safety teaching (privates are private, your body belongs to you, no means no, talk about
+secrets that upset you, speak up). **It has not been reviewed by a child-protection specialist or a Thai teacher, and
+it should be before children use it.** This topic is best introduced by an adult the child trusts, not found alone.
