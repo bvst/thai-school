@@ -151,7 +151,8 @@
   ];
 
   // ---------- safety pools (water, road, animals) ----------
-  // Sources checked December 2026: Thai Department of Disease Control drowning and rabies guidance.
+  // Checked December 2026 against Thai Department of Disease Control drowning and rabies guidance, Thai Red Cross
+  // snake-bite advice and published licence rules. Questions state safety practice, not legal detail we could not confirm.
   var WATERSAFE = [
     P(1, 'เพื่อนพลัดตกน้ำ สิ่งแรกที่ควรทำคืออะไร|A friend falls into the water. What should you do first?', 'ตะโกนเรียกผู้ใหญ่ให้มาช่วย|Shout for an adult to come and help',
       ['กระโดดลงไปช่วยเอง|Jump in to save them yourself', 'วิ่งกลับบ้านเงียบ ๆ|Run home quietly', 'ยืนดูอยู่เฉย ๆ|Stand and watch'],
@@ -193,8 +194,8 @@
     P(1, 'ควรข้ามถนนที่ใด|Where should you cross the road?', 'ทางม้าลายหรือสะพานลอย|At a zebra crossing or a footbridge',
       ['ตรงทางโค้ง|On a bend', 'ระหว่างรถที่จอดอยู่|Between parked cars', 'ตรงไหนก็ได้ที่ใกล้ที่สุด|Wherever is nearest'],
       'ทางโค้งและรถที่จอดบังสายตา ทำให้คนขับมองไม่เห็นเรา|Bends and parked cars hide you from drivers.'),
-    P(1, 'ถนนไม่มีทางเท้า ควรเดินอย่างไร|The road has no pavement. How should you walk?', 'เดินชิดขอบทางด้านขวา หันหน้าเข้าหารถที่วิ่งมา|Keep to the right edge, facing the traffic coming towards you',
-      ['เดินกลางถนน|Walk in the middle', 'เดินด้านซ้าย หันหลังให้รถ|Walk on the left with your back to the traffic', 'เดินจับมือกันเป็นแถวหน้ากระดาน|Walk side by side in a row across the road'],
+    P(1, 'ถนนไม่มีทางเท้า ควรเดินอย่างไร|The road has no pavement. How should you walk?', 'เดินชิดขอบทาง หันหน้าเข้าหารถที่วิ่งมา|Keep to the edge, facing the traffic coming towards you',
+      ['เดินกลางถนน|Walk in the middle', 'เดินหันหลังให้รถที่วิ่งมา|Walk with your back to the traffic', 'เดินจับมือกันเป็นแถวหน้ากระดาน|Walk side by side in a row across the road'],
       'เมื่อหันหน้าเข้าหารถ เรามองเห็นรถที่กำลังมาและหลบได้ทัน|Facing the traffic, you can see vehicles coming and step aside in time.'),
     P(1, 'ต้องเดินกลับบ้านตอนค่ำ ควรทำอย่างไร|You have to walk home at dusk. What should you do?', 'ใส่เสื้อสีสว่างหรือถือไฟฉาย|Wear light-coloured clothes or carry a torch',
       ['ใส่เสื้อสีดำ|Wear black', 'เดินกลางถนนเพื่อให้รถเห็น|Walk in the middle so cars see you', 'วิ่งให้เร็ว|Run fast'],
@@ -211,9 +212,12 @@
     P(2, 'นักเรียนประถมขับมอเตอร์ไซค์เองได้ไหม|May a primary school pupil ride a motorcycle as the driver?', 'ไม่ได้ ต้องอายุ 15 ปีขึ้นไปและมีใบขับขี่|No. You must be at least 15 and hold a licence',
       ['ได้ ถ้าขาถึงพื้น|Yes, if your feet reach the ground', 'ได้ ถ้าขับในหมู่บ้าน|Yes, inside the village', 'ได้ ถ้าพ่อแม่อนุญาต|Yes, if your parents allow it'],
       'เด็กยังตัดสินใจและบังคับรถได้ไม่ดีพอ กฎหมายจึงห้ามเพื่อความปลอดภัย|Children cannot yet judge and control a motorcycle well enough, so the law forbids it for their safety.'),
-    P(2, 'ตามกฎหมาย มอเตอร์ไซค์หนึ่งคันนั่งได้กี่คน|By law, how many people may ride on one motorcycle?', '2 คน คือคนขับและคนซ้อน 1 คน|2: the rider and one passenger',
-      ['3 คน|3', '4 คน|4', 'กี่คนก็ได้|As many as fit'],
-      'ถ้านั่งหลายคน รถจะทรงตัวยากและเบรกไม่ทัน|With more people the motorcycle is hard to balance and slow to stop.')
+    P(2, 'ทำไมต้องคาดสายรัดคางของหมวกกันน็อกให้แน่น|Why must the chin strap of a helmet be fastened snugly?', 'เพื่อไม่ให้หมวกหลุดเมื่อเกิดอุบัติเหตุ|So the helmet does not come off in a crash',
+      ['เพื่อให้ดูเท่|To look good', 'เพื่อกันฝน|To keep the rain out', 'เพื่อให้ได้ยินชัดขึ้น|To hear better'],
+      'หมวกที่ไม่คาดสายจะหลุดทันทีที่ล้ม และไม่ได้ป้องกันศีรษะเลย|A helmet with a loose strap flies off the moment you fall and protects nothing.'),
+    P(2, 'มอเตอร์ไซค์ที่นั่งกันหลายคนเกินไป อันตรายอย่างไร|Why is it dangerous when too many people ride on one motorcycle?', 'รถทรงตัวยาก เบรกไม่ทัน และบางคนไม่มีหมวกกันน็อก|It is hard to balance, slow to stop, and someone ends up without a helmet',
+      ['รถจะวิ่งเร็วเกินไป|It goes too fast', 'เปลืองน้ำมันเท่านั้น|It only uses more petrol', 'ไม่อันตรายเลย|It is not dangerous at all'],
+      'มอเตอร์ไซค์ออกแบบมาสำหรับคนขับกับคนซ้อนเท่านั้น|A motorcycle is built for a rider and a passenger only.')
   ];
 
   var ANIMALS = [
@@ -250,7 +254,7 @@
     P(2, 'สัตว์ชนิดใดเป็นโรคพิษสุนัขบ้าได้|Which animals can carry rabies?', 'สัตว์เลี้ยงลูกด้วยนม เช่น สุนัข แมว วัว และควาย|Mammals, such as dogs, cats, cows and buffaloes',
       ['สุนัขเท่านั้น|Only dogs', 'สุนัขจรจัดเท่านั้น|Only stray dogs', 'ปลาและนก|Fish and birds'],
       'แม้จะชื่อโรคพิษสุนัขบ้า แต่แมวและสัตว์เลี้ยงลูกด้วยนมอื่น ๆ ก็เป็นได้|Despite its Thai name, "mad dog disease", cats and other mammals can have it too.'),
-    P(2, 'ถูกงูกัด ควรทำอย่างไร|Someone is bitten by a snake. What should be done?', 'อยู่นิ่ง ๆ ให้แผลอยู่ต่ำกว่าหัวใจ และรีบไปโรงพยาบาล|Keep still, keep the bite below the heart, and get to hospital quickly',
+    P(2, 'ถูกงูกัด ควรทำอย่างไร|Someone is bitten by a snake. What should be done?', 'อยู่นิ่ง ๆ ขยับส่วนที่ถูกกัดให้น้อยที่สุด และรีบไปโรงพยาบาล|Keep still, move the bitten part as little as possible, and get to hospital quickly',
       ['ใช้ปากดูดพิษออก|Suck the venom out by mouth', 'ใช้เชือกรัดแน่น ๆ เหนือแผล|Tie a tight cord above the bite', 'กรีดแผลให้เลือดออก|Cut the wound to make it bleed'],
       'การดูดพิษ ขันชะเนาะ หรือกรีดแผล ไม่ช่วยและทำให้แย่ลง สิ่งสำคัญคือไปโรงพยาบาลให้เร็วที่สุด|Sucking, tight cords and cutting do not help and make things worse. What matters is reaching hospital fast.')
   ];
