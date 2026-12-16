@@ -98,7 +98,7 @@ If a clip is missing, the app falls back to the device's own voice when it has o
 A second, separate game in the `quest/` folder, for pupils aged 8 and up (ป.3–ป.6). Open `quest/index.html`.
 
 The player walks around a Thai village as a pupil in school uniform, with Thui the water buffalo following along.
-The temple fair is tonight, and nine villagers need help getting ready. Each finished quest earns a lantern; nine
+The temple fair is tonight, and the villagers need help getting ready. Each finished quest earns a lantern; twelve
 lanterns start the fair.
 
 | Villager | Quest | Subject |
@@ -112,7 +112,11 @@ lanterns start the fair.
 | คุณครู Teacher | Raise the flag | Thailand: regions, symbols, neighbours |
 | หลวงตา Monk | Pick a lotus for the altar | Thailand: festivals and traditions |
 | แอนนา Anna, a visitor | Talk to her and walk her to the temple | English conversation, spoken aloud |
+| ลุงชาวประมง Fisher (second quest) | Set up a rescue point with floating jugs | Water safety: "ตะโกน โยน ยื่น" (Shout, Throw, Reach), never jump in |
+| ลุงตำรวจ Police officer | Fetch your helmet and show it | Road safety: helmets, crossing, walking facing traffic |
+| ป้า อสม. Health volunteer, with her dog Dang | Practise washing a bite, then see the nurse | Animal bites and rabies: "ล้างแผล ใส่ยา กักหมา หาหมอ", safe behaviour around dogs and snakes |
 
+- The three safety quests were added later. A saved game that already finished the fair shows 9 / 12 lanterns and offers them.
 - Two levels: ป.3–4 and ป.5–6. Questions are drawn at random, so a quest can be replayed for practice and more stars.
 - A wrong answer costs a star but never blocks: the pupil tries again, then sees a short explanation.
 - Tap the ground to walk and tap a person to talk; arrow keys also work. A red arrow points to the next place to go.

@@ -19,8 +19,8 @@ test('every villager and object can be reached from the start', () => {
   assert.ok(W.walkable(W.START.x, W.START.y));
 });
 
-test('there are 9 lantern quests and each villager gives one', () => {
-  assert.strictEqual(Q.LANTERNS, 9);
+test('there are 12 lantern quests and each villager gives one', () => {
+  assert.strictEqual(Q.LANTERNS, 12);
   for (const n of W.npcs) assert.ok(Q.QUESTS.some(q => q.giver === n.id && q.lantern), `quest from ${n.id}`);
 });
 
@@ -102,4 +102,13 @@ test('the music is well formed and the game calls only sounds that exist', () =>
   for (const name of used) assert.ok(SND.FX.includes(name), `sound effect ${name}`);
   const html = fs.readFileSync(path.join(__dirname, '..', 'quest', 'index.html'), 'utf8'), sw = fs.readFileSync(path.join(__dirname, '..', 'quest', 'sw.js'), 'utf8');
   for (const m of html.matchAll(/<script src="([^"]+)"/g)) assert.ok(sw.includes(`'${m[1]}'`), `${m[1]} is cached for offline play`);
+});
+
+test('nothing you can use stands directly above a villager', () => {
+  // A tap on the tile above a villager selects the villager (their head is drawn there),
+  // so a jar, well or other point in that spot could never be tapped.
+  for (const n of W.npcs.concat([W.TOURIST_AT_TEMPLE])) {
+    for (const p of W.points) assert.ok(!(p.x === n.x && p.y === n.y - 1), `${p.id} is hidden behind ${n.id || 'the visitor at the temple'}`);
+    for (const m of W.npcs) assert.ok(!(m !== n && m.x === n.x && m.y === n.y - 1), `${m.id} is hidden behind ${n.id}`);
+  }
 });

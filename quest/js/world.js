@@ -107,6 +107,12 @@
   trees.forEach(function (tr) { block(tr.x, tr.y); });
   solid[9 * W + 25] = false;
 
+  // --- added later: the safety quests. They are placed after the trees so the village keeps its layout. ---
+  [{ id: 'police', x: 8, y: 10, name: 'ลุงตำรวจ|The police officer' },
+    { id: 'volunteer', x: 12, y: 19, name: 'ป้า อสม.|The health volunteer' }].forEach(function (n) { npcs.push(n); block(n.x, n.y); });
+  [{ id: 'dang', type: 'dog', x: 13, y: 19, w: 1, h: 1 },
+    { id: 'rescue', type: 'rescue', x: 20, y: 18, w: 1, h: 1 }].forEach(function (o) { objects.push(o); block(o.x, o.y); });
+
   function walkable(x, y) { return x >= 0 && y >= 0 && x < W && y < H && !solid[y * W + x]; }
 
   /** Shortest path as a list of tiles (without the start), or null. */

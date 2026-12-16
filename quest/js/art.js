@@ -215,6 +215,26 @@
       var fy = top + 4 + (1 - up) * 62, wave = Math.sin(st.t * 3) * 2;
       c.save(); c.translate(px + 2, fy); c.transform(1, wave * 0.02, 0, 1, 0, 0); thaiFlag(c, 0, 0, 34, 22); c.restore();
     },
+    dog: function (c, x, y, w, h, st) { // Dang, the health volunteer's dog
+      var cx = x + w / 2, by = y + h * 0.86, wag = Math.sin(st.t * 8) * 4;
+      shadow(c, cx, by, 15);
+      line(c, [cx - 13, by - 14, cx - 20 + wag * 0.3, by - 24 + wag], '#b07a45', 4);
+      box(c, cx - 12, by - 9, 5, 9, '#9a6a3a', 2); box(c, cx + 6, by - 9, 5, 9, '#9a6a3a', 2);
+      ell(c, cx - 2, by - 14, 14, 8.5, '#c68d52'); ell(c, cx - 6, by - 16, 5, 4, '#fff3dc');
+      ell(c, cx + 12, by - 22, 8, 7.5, '#c68d52'); ell(c, cx + 17, by - 20, 4.5, 3.5, '#fff3dc');
+      poly(c, [cx + 6, by - 27, cx + 4, by - 17, cx + 10, by - 24], '#8a5a33'); ell(c, cx + 20, by - 21, 1.6, 1.4, INK);
+      ell(c, cx + 13, by - 24, 1.4, 1.6, INK); box(c, cx + 5, by - 17, 9, 2.5, '#e03131', 1);
+    },
+    rescue: function (c, x, y, w, h, st) { // rescue point by the river: a post with jugs on a rope
+      if (!st.station) return;
+      var px = x + w / 2, by = y + h * 0.9;
+      line(c, [px, by, px, by - 58], '#8a5a33', 5); line(c, [px, by - 54, px + 18, by - 54], '#8a5a33', 4);
+      box(c, px - 15, by - 50, 30, 15, '#fff', 3); c.strokeStyle = '#e03131'; c.lineWidth = 2; c.strokeRect(px - 15, by - 50, 30, 15);
+      box(c, px - 2, by - 47, 4, 9, '#e03131'); box(c, px - 5, by - 44, 10, 3, '#e03131');
+      line(c, [px + 16, by - 54, px + 16, by - 40], '#d9b35f', 2);
+      box(c, px + 8, by - 40, 15, 19, '#74c0fc', 4); box(c, px + 12, by - 44, 7, 5, '#1c7ed6', 1);
+      c.beginPath(); c.arc(px + 2, by - 16, 8, 0, 6.3); c.strokeStyle = '#d9b35f'; c.lineWidth = 3; c.stroke();
+    },
     jar: function (c, x, y, w, h, st, o) { // earthen water jar with a dragon-jar band
       var cx = x + w / 2, cy = y + h * 0.6, tipped = st.jars[o.point];
       shadow(c, cx, y + h * 0.92, 15);
@@ -259,7 +279,9 @@
     nurse: { hair: 'bun', hairColor: '#2b1d16', hat: 'nurse', shirt: '#ffffff', bottom: '#ffffff', long: true, extra: 'cross' },
     teacher: { hair: 'bun', hairColor: '#2b1d16', shirt: '#c2a878', bottom: '#c2a878', long: true, extra: 'glasses' },
     monk: { hair: 'bald', shirt: '#f08c00', bottom: '#e8590c', long: true, extra: 'robe', skin: '#e8b98c' },
-    tourist: { hair: 'long', hairColor: '#f2cf6b', shirt: '#e03131', bottom: '#1971c2', extra: 'backpack', skin: '#f7d7bd' }
+    tourist: { hair: 'long', hairColor: '#f2cf6b', shirt: '#e03131', bottom: '#1971c2', extra: 'backpack', skin: '#f7d7bd' },
+    police: { hair: 'short', hairColor: '#2b1d16', hat: 'cap', shirt: '#8c6d46', bottom: '#5c4630', skin: '#d9a273' },
+    volunteer: { hair: 'bob', hairColor: '#2b1d16', shirt: '#4c6ef5', bottom: '#343a40', long: true }
   };
 
   /** Draw a person standing with their feet at (x, y). o: { dir, moving, t, mood } */

@@ -150,6 +150,111 @@
       'เราจึงต้องคว่ำภาชนะที่มีน้ำขัง หรือปิดฝาให้มิดชิด|So we tip out or cover any container that holds water.')
   ];
 
+  // ---------- safety pools (water, road, animals) ----------
+  // Sources checked December 2026: Thai Department of Disease Control drowning and rabies guidance.
+  var WATERSAFE = [
+    P(1, 'เพื่อนพลัดตกน้ำ สิ่งแรกที่ควรทำคืออะไร|A friend falls into the water. What should you do first?', 'ตะโกนเรียกผู้ใหญ่ให้มาช่วย|Shout for an adult to come and help',
+      ['กระโดดลงไปช่วยเอง|Jump in to save them yourself', 'วิ่งกลับบ้านเงียบ ๆ|Run home quietly', 'ยืนดูอยู่เฉย ๆ|Stand and watch'],
+      'จำไว้ว่า "ตะโกน โยน ยื่น" อย่ากระโดดลงไปช่วยเอง เพราะอาจจมน้ำทั้งสองคน|Remember "Shout, Throw, Reach". Never jump in yourself, because both of you could drown.'),
+    P(1, 'สิ่งใดโยนให้คนตกน้ำเกาะเพื่อลอยตัวได้|Which of these can you throw to someone in the water to help them float?', 'แกลลอนพลาสติกเปล่าที่ปิดฝา|An empty plastic jug with its lid on',
+      ['ก้อนหิน|A stone', 'ถุงทราย|A bag of sand', 'จอบ|A hoe'],
+      'ของที่ลอยน้ำช่วยชีวิตได้ เช่น แกลลอนเปล่า ขวดน้ำพลาสติกปิดฝา หรือห่วงยาง|Things that float can save a life: an empty jug, a closed plastic bottle, or a rubber ring.'),
+    P(1, 'คำว่า "ยื่น" ใน "ตะโกน โยน ยื่น" หมายถึงอะไร|What does "Reach" mean in "Shout, Throw, Reach"?', 'ยื่นไม้ยาวหรือเชือกให้จับ โดยเราอยู่บนฝั่ง|Hold out a long stick or rope from the bank for them to grab',
+      ['ยื่นมือเปล่าลงไปดึงขึ้นมา|Reach down with your bare hand to pull them up', 'ยื่นหน้าลงไปดูใกล้ ๆ|Lean over to look closely', 'ยื่นขนมให้|Hold out a snack'],
+      'ใช้ไม้ เชือก หรือเสื้อ และจับหลักให้มั่น เพื่อไม่ให้ตัวเราถูกดึงตกน้ำไปด้วย|Use a stick, a rope or a shirt, and hold on to something firm so you are not pulled in too.'),
+    P(1, 'ลูกบอลตกลงไปในสระน้ำ ควรทำอย่างไร|Your ball falls into the pond. What should you do?', 'บอกผู้ใหญ่ให้ช่วยเก็บ|Ask an adult to get it',
+      ['ก้มลงไปเอื้อมเก็บเอง|Lean over and reach for it', 'ลงน้ำไปเก็บ|Go into the water for it', 'ใช้เท้าเขี่ยที่ริมตลิ่ง|Hook it with your foot from the edge'],
+      'จำไว้ว่า "อย่าใกล้ อย่าเก็บ อย่าก้ม" ของเล่นหาใหม่ได้ แต่ชีวิตหาใหม่ไม่ได้|Remember "Do not go near, do not reach in, do not lean over." A toy can be replaced. A life cannot.'),
+    P(1, 'อยากไปเล่นน้ำที่คลอง ควรทำอย่างไร|You want to play in the canal. What should you do?', 'บอกพ่อแม่ก่อน และไปกับผู้ใหญ่ที่ดูแลได้|Tell your parents first, and go with an adult who can watch you',
+      ['ไปกับเพื่อนโดยไม่บอกใคร|Go with friends and tell nobody', 'ไปคนเดียว|Go alone', 'ไปตอนกลางคืน|Go at night'],
+      'เด็กที่จมน้ำส่วนใหญ่ไปเล่นน้ำกันเองโดยไม่มีผู้ใหญ่ดูแล|Most children who drown were playing in water with no adult watching.'),
+    P(1, 'เมื่อมีคนจมน้ำ ควรโทรเบอร์ใดเพื่อเรียกรถพยาบาล|Someone is drowning. Which number calls an ambulance?', '1669', ['1234', '0000', '9999'],
+      '1669 คือเบอร์แพทย์ฉุกเฉิน โทรได้ตลอด 24 ชั่วโมง|1669 is the emergency medical number, open 24 hours a day.'),
+    P(1, 'เมื่อนั่งเรือ ควรสวมอะไรทุกครั้ง|What should you always wear in a boat?', 'เสื้อชูชีพ|A life jacket', ['เสื้อกันหนาว|A warm jacket', 'รองเท้าบูต|Boots', 'หมวกกันน็อก|A motorcycle helmet'],
+      'เสื้อชูชีพช่วยให้ลอยตัวได้ แม้ว่ายน้ำไม่เป็น|A life jacket keeps you afloat even if you cannot swim.'),
+    P(1, 'ช่วงน้ำท่วม เล่นน้ำท่วมได้ไหม|When there is a flood, is it all right to play in the flood water?', 'ไม่ควร เพราะน้ำไหลแรง มองไม่เห็นหลุม และอาจมีไฟฟ้ารั่ว|No. The water is fast, you cannot see holes, and electricity may be leaking',
+      ['ได้ ถ้าน้ำไม่ลึก|Yes, if it is not deep', 'ได้ ถ้าไปกับเพื่อน|Yes, with friends', 'ได้ ถ้าว่ายน้ำเป็น|Yes, if you can swim'],
+      'น้ำท่วมอันตรายกว่าที่เห็น อยู่ให้ห่างและอยู่กับผู้ใหญ่|Flood water is more dangerous than it looks. Keep away and stay with an adult.'),
+    P(2, 'ทำไมไม่ควรกระโดดลงไปช่วยคนตกน้ำ แม้เราว่ายน้ำเป็น|Why should you not jump in to save someone, even if you can swim?', 'คนที่ตกใจจะกอดรัดเราจนจมทั้งคู่|A panicking person grabs hold and both of you go under',
+      ['เพราะเสื้อผ้าจะเปียก|Because your clothes get wet', 'เพราะน้ำเย็น|Because the water is cold', 'เพราะปลาจะตกใจ|Because the fish get scared'],
+      'แม้แต่ผู้ใหญ่ที่ว่ายน้ำเก่งก็จมน้ำเพราะลงไปช่วยมาแล้ว จึงต้องช่วยจากบนฝั่ง|Even strong adult swimmers have drowned trying to rescue someone. Help from the bank.'),
+    P(2, 'ช่วยคนขึ้นจากน้ำได้แล้ว แต่เขาไม่หายใจ ควรทำอย่างไร|Someone has been pulled out of the water but is not breathing. What should be done?', 'โทร 1669 และให้ผู้ใหญ่ช่วยกดหน้าอกทันที|Call 1669 and get an adult to start chest compressions at once',
+      ['อุ้มพาดบ่าแล้ววิ่งเพื่อเอาน้ำออก|Carry them over a shoulder and run to shake the water out', 'รอให้ฟื้นเอง|Wait for them to wake up', 'ให้ดื่มน้ำ|Give them a drink'],
+      'การอุ้มพาดบ่าเพื่อเอาน้ำออกเป็นวิธีที่ผิดและทำให้เสียเวลา ต้องช่วยฟื้นคืนชีพทันที|Carrying someone over a shoulder to get water out is wrong and wastes time. They need resuscitation straight away.')
+  ];
+
+  var ROAD = [
+    P(1, 'เมื่อซ้อนท้ายมอเตอร์ไซค์ ต้องทำอย่างไร|When you ride on the back of a motorcycle, what must you do?', 'สวมหมวกกันน็อกและคาดสายรัดคางทุกครั้ง|Wear a helmet with the chin strap fastened, every time',
+      ['สวมเฉพาะตอนไปไกล|Wear one only on long trips', 'ไม่ต้องสวมถ้านั่งข้างหลัง|No need if you sit at the back', 'สวมหมวกแก๊ปแทนได้|A cap will do'],
+      'อุบัติเหตุเกิดได้แม้ไปใกล้ ๆ หมวกกันน็อกป้องกันศีรษะซึ่งสำคัญที่สุด|Crashes happen even on short trips. A helmet protects your head, which matters most.'),
+    P(1, 'ก่อนข้ามถนน ต้องทำอย่างไร|What must you do before crossing the road?', 'หยุด มองขวา มองซ้าย แล้วมองขวาอีกครั้ง|Stop, look right, look left, then look right again',
+      ['วิ่งข้ามให้เร็วที่สุด|Run across as fast as you can', 'ข้ามตามเพื่อนโดยไม่ต้องมอง|Follow a friend without looking', 'ก้มหน้าดูโทรศัพท์แล้วเดินข้าม|Look at a phone and walk across'],
+      'ในประเทศไทยรถวิ่งชิดซ้าย รถคันที่อยู่ใกล้เราที่สุดจึงมาจากทางขวา|In Thailand traffic keeps left, so the nearest vehicles come from your right.'),
+    P(1, 'ควรข้ามถนนที่ใด|Where should you cross the road?', 'ทางม้าลายหรือสะพานลอย|At a zebra crossing or a footbridge',
+      ['ตรงทางโค้ง|On a bend', 'ระหว่างรถที่จอดอยู่|Between parked cars', 'ตรงไหนก็ได้ที่ใกล้ที่สุด|Wherever is nearest'],
+      'ทางโค้งและรถที่จอดบังสายตา ทำให้คนขับมองไม่เห็นเรา|Bends and parked cars hide you from drivers.'),
+    P(1, 'ถนนไม่มีทางเท้า ควรเดินอย่างไร|The road has no pavement. How should you walk?', 'เดินชิดขอบทางด้านขวา หันหน้าเข้าหารถที่วิ่งมา|Keep to the right edge, facing the traffic coming towards you',
+      ['เดินกลางถนน|Walk in the middle', 'เดินด้านซ้าย หันหลังให้รถ|Walk on the left with your back to the traffic', 'เดินจับมือกันเป็นแถวหน้ากระดาน|Walk side by side in a row across the road'],
+      'เมื่อหันหน้าเข้าหารถ เรามองเห็นรถที่กำลังมาและหลบได้ทัน|Facing the traffic, you can see vehicles coming and step aside in time.'),
+    P(1, 'ต้องเดินกลับบ้านตอนค่ำ ควรทำอย่างไร|You have to walk home at dusk. What should you do?', 'ใส่เสื้อสีสว่างหรือถือไฟฉาย|Wear light-coloured clothes or carry a torch',
+      ['ใส่เสื้อสีดำ|Wear black', 'เดินกลางถนนเพื่อให้รถเห็น|Walk in the middle so cars see you', 'วิ่งให้เร็ว|Run fast'],
+      'ตอนค่ำคนขับมองเห็นคนเดินยาก สีสว่างและแสงไฟช่วยให้เห็นเรา|At dusk drivers struggle to see walkers. Light colours and a light help them see you.'),
+    P(1, 'ลูกบอลกลิ้งออกไปบนถนน ควรทำอย่างไร|Your ball rolls onto the road. What should you do?', 'หยุดก่อน มองรถ หรือขอให้ผู้ใหญ่ช่วยเก็บ|Stop first, check for traffic, or ask an adult to fetch it',
+      ['วิ่งตามไปทันที|Run straight after it', 'ตะโกนให้รถหยุดแล้ววิ่งออกไป|Shout at the cars to stop and run out', 'ให้น้องไปเก็บ|Send a younger child to get it'],
+      'เด็กจำนวนมากถูกรถชนเพราะวิ่งตามของออกไปบนถนน|Many children are hit because they ran into the road after something.'),
+    P(1, 'เมื่อนั่งรถยนต์ ควรทำอย่างไร|When you ride in a car, what should you do?', 'คาดเข็มขัดนิรภัยทุกครั้ง|Fasten your seat belt every time',
+      ['ยืนบนเบาะ|Stand on the seat', 'ยื่นแขนออกนอกหน้าต่าง|Put your arm out of the window', 'นั่งตักคนขับ|Sit on the driver\'s lap'],
+      'เข็มขัดนิรภัยรั้งตัวเราไว้ไม่ให้กระแทกเมื่อรถเบรกหรือชน|A seat belt holds you in place when the car brakes hard or crashes.'),
+    P(1, 'ขี่จักรยานบนถนน ควรขี่อย่างไร|How should you ride a bicycle on the road?', 'ขี่ชิดขอบทางด้านซ้าย ไปทางเดียวกับรถ|Keep to the left edge, going the same way as the traffic',
+      ['ขี่กลางถนน|Ride in the middle', 'ขี่สวนทางรถ|Ride against the traffic', 'ขี่ปล่อยมือ|Ride with no hands'],
+      'จักรยานเป็นรถชนิดหนึ่ง จึงต้องชิดซ้ายเหมือนรถคันอื่น|A bicycle is a vehicle, so it keeps left like the others.'),
+    P(2, 'นักเรียนประถมขับมอเตอร์ไซค์เองได้ไหม|May a primary school pupil ride a motorcycle as the driver?', 'ไม่ได้ ต้องอายุ 15 ปีขึ้นไปและมีใบขับขี่|No. You must be at least 15 and hold a licence',
+      ['ได้ ถ้าขาถึงพื้น|Yes, if your feet reach the ground', 'ได้ ถ้าขับในหมู่บ้าน|Yes, inside the village', 'ได้ ถ้าพ่อแม่อนุญาต|Yes, if your parents allow it'],
+      'เด็กยังตัดสินใจและบังคับรถได้ไม่ดีพอ กฎหมายจึงห้ามเพื่อความปลอดภัย|Children cannot yet judge and control a motorcycle well enough, so the law forbids it for their safety.'),
+    P(2, 'ตามกฎหมาย มอเตอร์ไซค์หนึ่งคันนั่งได้กี่คน|By law, how many people may ride on one motorcycle?', '2 คน คือคนขับและคนซ้อน 1 คน|2: the rider and one passenger',
+      ['3 คน|3', '4 คน|4', 'กี่คนก็ได้|As many as fit'],
+      'ถ้านั่งหลายคน รถจะทรงตัวยากและเบรกไม่ทัน|With more people the motorcycle is hard to balance and slow to stop.')
+  ];
+
+  var ANIMALS = [
+    P(1, 'ถูกสุนัขกัด สิ่งแรกที่ต้องทำคืออะไร|A dog bites you. What is the first thing to do?', 'ล้างแผลด้วยน้ำสะอาดและสบู่ทันที นาน ๆ|Wash the wound with clean water and soap straight away, for a long time',
+      ['ใช้รองเท้าตบที่แผล|Slap the wound with a shoe', 'ปิดแผลไว้เฉย ๆ|Just cover it up', 'รอดูอาการก่อน|Wait and see'],
+      'ล้างแผลด้วยสบู่และน้ำนาน 10–15 นาที ช่วยล้างเชื้อออกได้มาก การใช้รองเท้าตบแผลเป็นความเชื่อที่ผิด|Washing with soap and water for 10–15 minutes removes much of the virus. Slapping the wound with a shoe is a false belief.'),
+    P(1, 'หลังล้างแผลแล้ว ควรทำอย่างไรต่อ|After washing the wound, what next?', 'ใส่ยาฆ่าเชื้อ แล้วรีบไปหาหมอ|Put on antiseptic, then go to a doctor quickly',
+      ['ไม่ต้องทำอะไรถ้าแผลเล็ก|Nothing, if the wound is small', 'ไปเล่นต่อ|Go back to playing', 'เก็บเป็นความลับ|Keep it a secret'],
+      'จำไว้ว่า "ล้างแผล ใส่ยา กักหมา หาหมอ" แม้แผลเล็กหรือแค่ถูกข่วน ก็ต้องบอกผู้ใหญ่และไปหาหมอ|Remember "Wash the wound, apply medicine, confine the dog, see a doctor." Even for a small bite or a scratch, tell an adult and see a doctor.'),
+    P(1, 'สุนัขที่กัดคน ควรทำอย่างไรกับมัน|What should be done with a dog that has bitten someone?', 'กักไว้ดูอาการ 10 วัน|Keep it confined and watch it for 10 days',
+      ['ตีให้ตาย|Beat it to death', 'ปล่อยไป|Let it go', 'เอาไปปล่อยที่อื่น|Leave it somewhere else'],
+      'ถ้าสุนัขยังแข็งแรงดีหลัง 10 วัน แสดงว่าไม่ได้เป็นโรคพิษสุนัขบ้า หมอจะใช้ข้อมูลนี้ช่วยตัดสินใจ|If the dog is still healthy after 10 days, it did not have rabies. Doctors use this to decide on treatment.'),
+    P(1, 'สุนัขกำลังกินอาหารอยู่ ควรทำอย่างไร|A dog is eating. What should you do?', 'ไม่เข้าไปใกล้ และไม่หยิบชามอาหาร|Stay away and do not touch its bowl',
+      ['เข้าไปลูบหัว|Go and pat its head', 'ดึงชามออกมาเล่น|Pull the bowl away for fun', 'ดึงหางมัน|Pull its tail'],
+      'สุนัขหวงอาหาร แม้แต่สุนัขที่เราเลี้ยงเองก็กัดได้|Dogs guard their food. Even your own dog may bite.'),
+    P(1, 'เจอสุนัขที่ไม่รู้จักอยู่ข้างทาง ควรทำอย่างไร|You meet a dog you do not know by the road. What should you do?', 'ไม่เข้าไปเล่น เดินห่าง ๆ อย่างสงบ ไม่วิ่ง|Do not play with it. Walk past calmly at a distance. Do not run',
+      ['วิ่งหนีให้เร็วที่สุด|Run away as fast as you can', 'เข้าไปกอด|Go and hug it', 'ขว้างก้อนหินใส่|Throw stones at it'],
+      'การวิ่งทำให้สุนัขอยากไล่ตาม การแหย่หรือขว้างของทำให้มันโกรธ|Running makes a dog want to chase. Teasing or throwing things makes it angry.'),
+    P(1, 'สุนัขสองตัวกำลังกัดกัน ควรทำอย่างไร|Two dogs are fighting. What should you do?', 'ไม่เข้าไปแยก ถอยออกมาและบอกผู้ใหญ่|Do not try to separate them. Move away and tell an adult',
+      ['เข้าไปดึงตัวหนึ่งออก|Pull one of them away', 'ใช้มือกั้นกลาง|Put your hand between them', 'ยืนดูใกล้ ๆ|Stand close and watch'],
+      'สุนัขที่กำลังต่อสู้อาจกัดคนที่เข้าไปแยกโดยไม่ตั้งใจ|Fighting dogs may bite whoever comes between them without meaning to.'),
+    P(1, 'ถูกแมวข่วน หรือสุนัขเลียที่แผล อันตรายไหม|A cat scratches you, or a dog licks a cut on your skin. Is that dangerous?', 'อันตรายได้ ต้องล้างแผลและบอกผู้ใหญ่|It can be. Wash it and tell an adult',
+      ['ไม่อันตราย เพราะไม่ได้ถูกกัด|No, because it was not a bite', 'ไม่อันตราย ถ้าเป็นสัตว์เลี้ยงของเรา|No, if it is your own pet', 'ไม่อันตราย ถ้าไม่เจ็บ|No, if it does not hurt'],
+      'เชื้อโรคพิษสุนัขบ้าอยู่ในน้ำลายสัตว์ และเข้าสู่ร่างกายทางแผลได้|The rabies virus is in the animal\'s saliva and can enter through broken skin.'),
+    P(1, 'สุนัขและแมวที่บ้านควรได้รับอะไรทุกปี|What should pet dogs and cats be given every year?', 'วัคซีนป้องกันโรคพิษสุนัขบ้า|A rabies vaccination',
+      ['ขนมหวาน|Sweets', 'ยาแก้ไอ|Cough medicine', 'ไม่ต้องให้อะไร|Nothing'],
+      'การฉีดวัคซีนให้สัตว์เลี้ยงช่วยปกป้องทั้งสัตว์และคนในบ้าน|Vaccinating pets protects both the animals and the people at home.'),
+    P(1, 'เดินไปเจองู ควรทำอย่างไร|You come across a snake. What should you do?', 'หยุด ถอยออกช้า ๆ และบอกผู้ใหญ่|Stop, back away slowly, and tell an adult',
+      ['ใช้ไม้ตี|Hit it with a stick', 'จับหางมัน|Grab its tail', 'วิ่งเข้าไปดูใกล้ ๆ|Run up for a closer look'],
+      'งูส่วนใหญ่กัดเมื่อตกใจหรือถูกรบกวน ถ้าเราถอยออก มันมักจะเลื้อยหนีไปเอง|Most snakes bite when startled or disturbed. If you back away, it usually leaves.'),
+    P(2, 'โรคพิษสุนัขบ้า เมื่อมีอาการแล้วรักษาได้หรือไม่|Once the signs of rabies appear, can it be cured?', 'รักษาไม่ได้ จึงต้องฉีดวัคซีนให้ครบก่อนมีอาการ|No. That is why the full course of vaccine must be given before any signs appear',
+      ['รักษาได้ด้วยยาแก้ปวด|Yes, with painkillers', 'หายเองได้|It goes away by itself', 'รักษาได้ด้วยสมุนไพร|Yes, with herbs'],
+      'เมื่อถูกสัตว์กัดจึงต้องไปหาหมอทันที และไปฉีดวัคซีนตามนัดให้ครบทุกครั้ง|So after a bite, see a doctor at once and go to every vaccine appointment.'),
+    P(2, 'สัตว์ชนิดใดเป็นโรคพิษสุนัขบ้าได้|Which animals can carry rabies?', 'สัตว์เลี้ยงลูกด้วยนม เช่น สุนัข แมว วัว และควาย|Mammals, such as dogs, cats, cows and buffaloes',
+      ['สุนัขเท่านั้น|Only dogs', 'สุนัขจรจัดเท่านั้น|Only stray dogs', 'ปลาและนก|Fish and birds'],
+      'แม้จะชื่อโรคพิษสุนัขบ้า แต่แมวและสัตว์เลี้ยงลูกด้วยนมอื่น ๆ ก็เป็นได้|Despite its Thai name, "mad dog disease", cats and other mammals can have it too.'),
+    P(2, 'ถูกงูกัด ควรทำอย่างไร|Someone is bitten by a snake. What should be done?', 'อยู่นิ่ง ๆ ให้แผลอยู่ต่ำกว่าหัวใจ และรีบไปโรงพยาบาล|Keep still, keep the bite below the heart, and get to hospital quickly',
+      ['ใช้ปากดูดพิษออก|Suck the venom out by mouth', 'ใช้เชือกรัดแน่น ๆ เหนือแผล|Tie a tight cord above the bite', 'กรีดแผลให้เลือดออก|Cut the wound to make it bleed'],
+      'การดูดพิษ ขันชะเนาะ หรือกรีดแผล ไม่ช่วยและทำให้แย่ลง สิ่งสำคัญคือไปโรงพยาบาลให้เร็วที่สุด|Sucking, tight cords and cutting do not help and make things worse. What matters is reaching hospital fast.')
+  ];
+
   var THAILAND = [
     P(1, 'เมืองหลวงของประเทศไทยคือที่ใด|What is the capital of Thailand?', 'กรุงเทพมหานคร|Bangkok', ['เชียงใหม่|Chiang Mai', 'ภูเก็ต|Phuket', 'ขอนแก่น|Khon Kaen'], null),
     P(1, 'ธงชาติไทยมีสีอะไรบ้าง|What colours are on the Thai flag?', 'แดง ขาว น้ำเงิน|Red, white and blue', ['แดง เหลือง เขียว|Red, yellow and green', 'ขาว ดำ|White and black', 'ฟ้า ชมพู|Light blue and pink'],
@@ -301,7 +406,7 @@
           set('buffalo'),
           go('grandma', 'พาเจ้าทุยกลับไปหายายที่บ้าน|Take Thui back to Grandma at home'),
           say('grandma', 'เก่งมากลูก! ทีนี้ไปช่วยชาวบ้านเตรียมงานกันนะ ช่วยใครเสร็จจะได้โคมหนึ่งดวง|Well done! Now go and help the villagers get ready. Each time you finish helping someone, you earn a lantern.'),
-          say('grandma', 'เก็บโคมให้ครบ 9 ดวง งานวัดจึงจะเริ่มได้ มองหาคนที่มีเครื่องหมาย ! นะ ยายเองก็มีงานให้ช่วยเหมือนกัน|Collect all 9 lanterns and the fair can begin. Look for people with a ! mark. I have a job for you too.')
+          say('grandma', 'เก็บโคมให้ครบ 12 ดวง งานวัดจึงจะเริ่มได้ มองหาคนที่มีเครื่องหมาย ! นะ ยายเองก็มีงานให้ช่วยเหมือนกัน|Collect all 12 lanterns and the fair can begin. Look for people with a ! mark. I have a job for you too.')
         ];
       }
     },
@@ -435,6 +540,59 @@
             ask('tourist', english(r, 'Thank you very much!', 'ขอบคุณมาก', 'You are welcome.', ['I am fine, thank you.', 'At the market.', 'My name is Anna.'], 'ด้วยความยินดี')),
             E('See you at the fair tonight!', 'แล้วเจอกันที่งานวัดคืนนี้นะ')
           ]);
+      }
+    },
+    {
+      id: 'rescue', giver: 'fisher', lantern: true, subject: 'safety', name: T('ตะโกน โยน ยื่น|Shout, Throw, Reach'),
+      build: function (level, r) {
+        var qs = fromPool(WATERSAFE, 5, level, r);
+        return [say('fisher', 'คืนนี้คนจะมาที่ริมน้ำกันมาก ลุงเป็นห่วงเด็ก ๆ การจมน้ำเป็นอันตรายใหญ่ของเด็กไทย มาช่วยลุงตั้งจุดช่วยคนตกน้ำกันเถอะ|Many people will be by the river tonight, and I worry about the children. Drowning is a great danger for Thai children. Help me set up a rescue point.')]
+          .concat(asks('fisher', qs.slice(0, 2)))
+          .concat([
+            say('fisher', 'จุดช่วยคนตกน้ำต้องมีของลอยน้ำไว้โยน ช่วยไปขอแกลลอนเปล่าจากป้าแม่ค้าที่ตลาดให้ลุงทีนะ|A rescue point needs something that floats, ready to throw. Please ask Auntie at the market for some empty jugs.'),
+            go('vendor', 'ไปขอแกลลอนเปล่าจากป้าแม่ค้าที่ตลาด|Ask Auntie at the market for empty jugs'),
+            say('vendor', 'ได้เลยจ้ะ แกลลอนเปล่าปิดฝาแน่น ๆ ลอยน้ำได้ดี เอาไปเลย|Of course. Empty jugs with the lids on tight float very well. Take them.'),
+            go('fisher', 'นำแกลลอนกลับไปให้ลุงชาวประมงที่ริมน้ำ|Take the jugs back to the fisher by the river'),
+            set('station'),
+            say('fisher', 'ขอบใจมาก ลุงผูกแกลลอนกับเชือกแขวนไว้ที่เสาแล้ว ใครตกน้ำก็โยนให้เกาะได้ทันที ลุงขอถามอีกหน่อยนะ|Thank you. I have tied the jugs to a rope and hung them on the post. If anyone falls in, we can throw them at once. A few more questions.')
+          ])
+          .concat(asks('fisher', qs.slice(2)))
+          .concat([say('fisher', 'จำไว้นะ ตะโกน โยน ยื่น และอย่ากระโดดลงไปช่วยเอง|Remember: Shout, Throw, Reach. And never jump in yourself.')]);
+      }
+    },
+    {
+      id: 'road', giver: 'police', lantern: true, subject: 'safety', name: T('ถนนปลอดภัย|Safe on the road'),
+      build: function (level, r) {
+        var qs = fromPool(ROAD, 5, level, r);
+        return [say('police', 'สวัสดีครับ คืนนี้จะมีรถมางานวัดกันมาก ลุงอยากให้เด็ก ๆ ทุกคนกลับถึงบ้านปลอดภัย ช่วยตอบคำถามลุงหน่อยนะ|Hello. Many vehicles will come to the fair tonight, and I want every child to get home safely. Help me by answering some questions.')]
+          .concat(asks('police', qs.slice(0, 2)))
+          .concat([
+            say('police', 'เก่งมาก หนูมีหมวกกันน็อกของตัวเองไหม ไปเอาที่บ้านมาให้ลุงดูหน่อย|Very good. Do you have a helmet of your own? Fetch it from home and show me.'),
+            go('grandma', 'กลับไปเอาหมวกกันน็อกที่บ้าน ถามยาย|Go home and ask Grandma for your helmet'),
+            say('grandma', 'หมวกกันน็อกของหนูอยู่นี่จ้ะ ยายเช็ดไว้ให้แล้ว ซ้อนรถทุกครั้งต้องใส่และคาดสายรัดคางนะลูก|Here is your helmet, dear. I have wiped it clean. Wear it and fasten the strap every time you ride.'),
+            go('police', 'นำหมวกกันน็อกไปให้ลุงตำรวจดู|Show your helmet to the police officer'),
+            say('police', 'หมวกพอดีศีรษะ สายรัดคางแน่นดี เยี่ยมมาก ลุงขอถามอีกหน่อยนะ|It fits your head and the strap is snug. Excellent. A few more questions.')
+          ])
+          .concat(asks('police', qs.slice(2)))
+          .concat([say('police', 'ขอบใจมาก เดินทางปลอดภัยนะ|Thank you. Travel safely.')]);
+      }
+    },
+    {
+      id: 'bite', giver: 'volunteer', lantern: true, subject: 'safety', name: T('ล้างแผล ใส่ยา กักหมา หาหมอ|If an animal bites'),
+      build: function (level, r) {
+        var qs = fromPool(ANIMALS, 5, level, r);
+        return [say('volunteer', 'สวัสดีจ้ะ ป้าเป็น อสม. ของหมู่บ้าน นี่เจ้าด่าง มันฉีดวัคซีนแล้วและใจดี แต่ป้าอยากให้เด็ก ๆ รู้วิธีอยู่กับสัตว์อย่างปลอดภัย|Hello. I am the village health volunteer, and this is Dang. He is vaccinated and gentle, but I want children to know how to be safe around animals.')]
+          .concat(asks('volunteer', qs.slice(0, 2)))
+          .concat([
+            say('volunteer', 'มาฝึกกันดีกว่า สมมติว่าหนูถูกสุนัขกัด ต้องล้างแผลก่อน ไปที่บ่อน้ำข้างตลาดเลยจ้ะ|Let us practise. Pretend a dog has bitten you. First you wash the wound. Off to the well beside the market.'),
+            go('well', 'ไปฝึกล้างแผลที่บ่อน้ำข้างตลาด|Practise washing the wound at the well beside the market'),
+            say(null, 'เธอฝึกล้างแผลด้วยน้ำสะอาดและสบู่ ถูเบา ๆ นาน 10 ถึง 15 นาที|You practise washing the wound with clean water and soap, rubbing gently for 10 to 15 minutes.'),
+            go('nurse', 'ไปหาพี่พยาบาลที่อนามัย|Go to the nurse at the health station'),
+            say('nurse', 'ทำถูกแล้วจ้ะ ถูกสัตว์กัดหรือข่วนเมื่อไร ล้างแผลแล้วมาหาหมอทุกครั้ง หมอจะดูว่าต้องฉีดวัคซีนไหม และต้องมาตามนัดให้ครบ|That is right. Whenever an animal bites or scratches you, wash the wound and come to us. We decide whether you need the vaccine, and you must come to every appointment.'),
+            go('volunteer', 'กลับไปหาป้า อสม.|Go back to the health volunteer'),
+            say('volunteer', 'เก่งมาก ทำครบทุกขั้นเลย ป้าขอถามอีกหน่อยนะ|Well done, every step. A few more questions.')
+          ])
+          .concat(asks('volunteer', qs.slice(2)));
       }
     }
   ];

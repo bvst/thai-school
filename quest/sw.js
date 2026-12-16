@@ -1,5 +1,5 @@
 /* Offline cache for the quest game: after the first visit it works with no internet. */
-var CACHE = 'thui-quest-v3';
+var CACHE = 'thui-quest-v4';
 importScripts('js/audio.js'); // QG_AUDIO: the list of recorded English lines
 var ASSETS = ['./', 'index.html', 'style.css', 'js/audio.js', 'js/sound.js', 'js/world.js', 'js/quests.js', 'js/art.js', 'js/game.js', 'js/install.js', 'manifest.webmanifest', 'icon.svg',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];

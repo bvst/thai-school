@@ -10,7 +10,7 @@
   // ---------- interface text ----------
   var TEXT = {
     title: 'เจ้าทุยกับงานวัด|Thui and the Temple Fair',
-    tagline: 'เดินไปรอบหมู่บ้าน ช่วยชาวบ้านเตรียมงานวัด แล้วเก็บโคมให้ครบ 9 ดวง|Walk around the village, help everyone get ready for the temple fair, and collect all 9 lanterns.',
+    tagline: 'เดินไปรอบหมู่บ้าน ช่วยชาวบ้านเตรียมงานวัด แล้วเก็บโคมให้ครบ 12 ดวง|Walk around the village, help everyone get ready for the temple fair, and collect all 12 lanterns.',
     pickHero: 'เลือกตัวละคร|Choose your character', girl: 'น้องฟ้า|Fah', boy: 'น้องต้น|Ton',
     pickLevel: 'เลือกระดับ|Choose a level', level1: 'ป.3 – ป.4|Grades 3–4', level2: 'ป.5 – ป.6|Grades 5–6',
     start: 'เริ่มเล่น|Start', cont: 'เล่นต่อ|Continue', newGame: 'เริ่มใหม่|New game',
@@ -36,7 +36,7 @@
     idle_pond: 'สระบัว มีดอกบัวสีชมพูบานอยู่|The lotus pond, with pink flowers in bloom.',
     idle_flag: 'เสาธงหน้าโรงเรียน|The flagpole in front of the school.',
     idle_jar: 'โอ่งมีน้ำขังอยู่|A jar with water standing in it.',
-    fair1: 'เจริญพร โคมครบ 9 ดวงแล้ว เธอช่วยทุกคนในหมู่บ้านจนงานพร้อม ขอให้เจริญด้วยปัญญานะ|Blessings, child. All 9 lanterns are here. You helped everyone in the village get ready. May your wisdom keep growing.',
+    fair1: 'เจริญพร โคมครบ 12 ดวงแล้ว เธอช่วยทุกคนในหมู่บ้านจนงานพร้อม ขอให้เจริญด้วยปัญญานะ|Blessings, child. All 12 lanterns are here. You helped everyone in the village get ready. May your wisdom keep growing.',
     fair2: 'งานวัดเริ่มได้แล้ว! (เธอได้ดาวทั้งหมด {s} จาก {m} ดวง)|Let the temple fair begin! (You have {s} of {m} stars.)',
     you: 'เธอ|You'
   };
@@ -173,6 +173,7 @@
   function applyFlag(f) {
     if (f === 'buffalo') { S.flags.buffalo = true; beep('moo'); }
     if (f === 'flag') { S.flags.flag = true; beep('flag'); }
+    if (f === 'station') S.flags.station = true;
     if (f === 'escort') escort = true;
     if (f === 'arrived') { escort = false; S.flags.touristAtTemple = true; }
     syncBlocks(); save();
@@ -509,7 +510,7 @@
     for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) A.ground(ctx, W, x, y, time);
     A.boat(ctx, W.boat, time);
 
-    var st = { t: time, flagUp: flagUp, jars: S.flags.jars }, list = [];
+    var st = { t: time, flagUp: flagUp, jars: S.flags.jars, station: !!S.flags.station }, list = [];
     W.objects.forEach(function (o) { list.push({ y: (o.y + o.h) * TS - 8, f: function () { A.object(ctx, o, st); } }); });
     W.trees.forEach(function (tr) { if (tr.x >= x0 - 1 && tr.x <= x1 + 1 && tr.y >= y0 - 1 && tr.y <= y1 + 2) list.push({ y: (tr.y + 0.92) * TS, f: function () { A.tree(ctx, tr, time); } }); });
     W.npcs.forEach(function (n) {
