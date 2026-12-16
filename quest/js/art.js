@@ -262,7 +262,7 @@
     tourist: { hair: 'long', hairColor: '#f2cf6b', shirt: '#e03131', bottom: '#1971c2', extra: 'backpack', skin: '#f7d7bd' }
   };
 
-  /** Draw a person standing with their feet at (x, y). o: { dir, moving, t } */
+  /** Draw a person standing with their feet at (x, y). o: { dir, moving, t, mood } */
   function person(c, x, y, look, o) {
     var L = typeof look === 'string' ? LOOKS[look] : look;
     o = o || {};
@@ -310,7 +310,18 @@
       var ex = look2 * 3;
       ell(c, -3.6 + ex, hy + 2.5, 1.5, 1.9, INK); ell(c, 3.6 + ex, hy + 2.5, 1.5, 1.9, INK);
       ell(c, -6 + ex, hy + 5.5, 1.8, 1.2, 'rgba(240,120,120,.5)'); ell(c, 6 + ex, hy + 5.5, 1.8, 1.2, 'rgba(240,120,120,.5)');
-      c.beginPath(); c.arc(ex, hy + 5, 2.6, 0.15 * Math.PI, 0.85 * Math.PI); c.strokeStyle = INK; c.lineWidth = 1.3; c.lineCap = 'round'; c.stroke();
+      // o.mood changes the face: 'sad', 'scared' or 'angry'. The default is a smile.
+      c.strokeStyle = INK; c.lineWidth = 1.3; c.lineCap = 'round';
+      if (o.mood === 'sad') {
+        c.beginPath(); c.arc(ex, hy + 8.2, 2.6, 1.15 * Math.PI, 1.85 * Math.PI); c.stroke();
+        c.beginPath(); c.moveTo(-5.6 + ex, hy - 0.6); c.lineTo(-2.2 + ex, hy - 1.8); c.moveTo(5.6 + ex, hy - 0.6); c.lineTo(2.2 + ex, hy - 1.8); c.stroke();
+      } else if (o.mood === 'scared') {
+        ell(c, ex, hy + 6.6, 1.7, 2, INK);
+        c.beginPath(); c.moveTo(-5.6 + ex, hy - 1); c.lineTo(-2.2 + ex, hy - 2.2); c.moveTo(5.6 + ex, hy - 1); c.lineTo(2.2 + ex, hy - 2.2); c.stroke();
+      } else if (o.mood === 'angry') {
+        c.beginPath(); c.moveTo(-2.4 + ex, hy + 7); c.lineTo(2.4 + ex, hy + 7); c.stroke();
+        c.lineWidth = 1.6; c.beginPath(); c.moveTo(-6 + ex, hy - 2.4); c.lineTo(-1.8 + ex, hy - 0.4); c.moveTo(6 + ex, hy - 2.4); c.lineTo(1.8 + ex, hy - 0.4); c.stroke();
+      } else { c.beginPath(); c.arc(ex, hy + 5, 2.6, 0.15 * Math.PI, 0.85 * Math.PI); c.stroke(); }
       if (L.extra === 'glasses') { c.strokeStyle = INK; c.lineWidth = 1.2; c.strokeRect(-6.4 + ex, hy + 0.2, 5, 4.4); c.strokeRect(1.4 + ex, hy + 0.2, 5, 4.4); }
     }
     if (L.extra === 'headband') box(c, -10.5, hy - 6, 21, 3.5, '#c92a2a', 1.5);

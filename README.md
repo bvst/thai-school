@@ -125,3 +125,33 @@ lanterns start the fair.
 
 Files: `quest/js/quests.js` (quests and question pools), `quest/js/world.js` (the map), `quest/js/art.js` (drawings),
 `quest/js/sound.js` (music and sound effects), `quest/js/game.js` (the game itself).
+
+## กล้าบอก (Brave to Tell)
+
+A third, separate game in the `safe/` folder. Open `safe/index.html`. It helps a child understand why some adults and
+other children hit, that it is never the child's fault, and what they can do about it.
+
+Five short chapters follow two children, Ton and Fah, so no child is asked about their own life:
+
+1. **It is not your fault** – what hurting is, and that Thai law has protected children from violent punishment since 2025.
+2. **Why do adults hit?** – anger, stress, alcohol, old beliefs. These explain it; they never make it right.
+3. **Your feelings** – every feeling is normal; a slow-breathing exercise.
+4. **Tell an adult you trust** – choosing a "helping hand" of five adults, how to begin, telling again if the first adult
+   does not help, and secrets that do not have to be kept.
+5. **When you do not feel safe** – going to a safe place, the helplines, practising dialling, and being hit by other children.
+
+Design choices, made on purpose:
+
+- **Nothing is saved or sent.** No name, no answers, no progress. Reloading the page clears everything.
+- **No sound**, so it can be used quietly.
+- **"Leave quickly" button** on every screen switches straight to the practice app, and the Back button does not return.
+- **"Get help" button** on every screen lists the helplines as tap-to-call links.
+- **No wrong answers.** A less safe choice gets a kind explanation and another try. Nothing tells a child to fight back,
+  confront an adult or keep a hurtful secret.
+- A page for adults explains how to respond when a child tells them something.
+
+Helplines used (checked December 2026; they live in one place, `HELP` in `safe/js/content.js`): Childline 1387,
+Social Help Centre 1300, police 191, ambulance 1669.
+
+**Before giving this to children:** the content was written with care but has not been reviewed by a child-protection
+specialist or a Thai teacher. Please have it reviewed first, for example by Childline Thailand or a school counsellor.

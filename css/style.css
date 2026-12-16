@@ -206,3 +206,5 @@ a.card.quest-link { text-decoration: none; align-items: flex-start; text-align: 
 .install { background: #fff; border: 2px dashed #f08c00; border-radius: 16px; padding: .8rem 1rem; margin: 1rem 0; }
 .install h2 { margin: 0 0 .2rem; font-size: 1.05rem; }
 .install p { margin: .3rem 0; }
+
+a.card.safe-link { text-decoration: none; align-items: flex-start; text-align: left; padding: .9rem 1rem; margin: .8rem 0; background: #e7f0fb; border-color: #a9c6ea; box-shadow: 0 3px 0 #a9c6ea; }
