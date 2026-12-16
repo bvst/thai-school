@@ -169,10 +169,20 @@
         '<span class="icon">' + icon(s.icon) + '</span><b>' + L(s.name) + '</b>' +
         '<span class="muted">' + starCount(tot.bySubject[s.id] || 0) + '</span></button>';
     });
-    h += '</div>' + questCard() + danceCard('home') +
-      '<a class="card safe-link" href="safe/index.html"><b>' + t('safeTitle') + '</b><span class="muted">' + t('safeSub') + '</span></a>' +
+    h += '</div>' + questCard() + danceCard('home');
+    // The two protective games sit behind one quiet link, so a child who looks for help finds it
+    // but it is not the first thing a small child taps.
+    return h + '<p class="center"><button class="btn ghost" data-a="go" data-to="profiles">' + t('switchPupil') + '</button>' +
+      '<button class="btn ghost" data-a="safety" data-from="home">' + t('staySafe') + '</button></p></main>';
+  }
+
+  function safeLinks() {
+    return '<a class="card safe-link" href="safe/index.html"><b>' + t('safeTitle') + '</b><span class="muted">' + t('safeSub') + '</span></a>' +
       '<a class="card safe-link" href="body/index.html"><b>' + t('bodyTitle') + '</b><span class="muted">' + t('bodySub') + '</span></a>';
-    return h + '<p class="center"><button class="btn ghost" data-a="go" data-to="profiles">' + t('switchPupil') + '</button></p></main>';
+  }
+  function vSafety() {
+    return header(st.safetyBack || 'home') + '<main class="narrow"><h1>' + t('staySafe') + '</h1><p class="sub">' + t('staySafeLead') + '</p>' +
+      safeLinks() + '<p class="safe-call">' + t('staySafeCall') + ' <a href="tel:1387">1387</a> ' + t('or') + ' <a href="tel:1300">1300</a></p></main>';
   }
 
   function vSubject() {
@@ -273,7 +283,8 @@
 
   function vTeacher() {
     var h = header('profiles') + '<main><h1>' + t('tTitle') + '</h1><p class="sub">' + t('tNote') + '</p>';
-    if (!S.data.pupils.length) return h + '<p>' + t('tNone') + '</p></main>';
+    var safety = '<h2>' + t('staySafe') + '</h2><p class="sub">' + t('tSafeNote') + '</p>' + safeLinks();
+    if (!S.data.pupils.length) return h + '<p>' + t('tNone') + '</p>' + safety + '</main>';
     h += '<div class="table-wrap"><table><thead><tr><th>' + t('name') + '</th><th>' + t('grade') + '</th><th>' + t('tStars') + '</th>';
     D.SUBJECTS.forEach(function (s) { h += '<th>' + L(s.name) + '</th>'; });
     h += '<th>' + t('tRounds') + '</th><th>' + t('tLast') + '</th><th></th></tr></thead><tbody>';
@@ -284,7 +295,7 @@
       h += '<td>' + tot.plays + '</td><td>' + dateStr(tot.last) + '</td>' +
         '<td><button class="btn small danger" data-a="del" data-id="' + p.id + '">' + t('tDelete') + '</button></td></tr>';
     });
-    return h + '</tbody></table></div><p><button class="btn primary" data-a="csv">' + sym('download') + ' ' + t('tExport') + '</button></p></main>';
+    return h + '</tbody></table></div><p><button class="btn primary" data-a="csv">' + sym('download') + ' ' + t('tExport') + '</button></p>' + safety + '</main>';
   }
 
   /** One row per pupil per level played, for the teacher's spreadsheet. */
@@ -354,7 +365,7 @@
   }
 
   var views = { profiles: vProfiles, add: vAdd, home: vHome, subject: vSubject, game: vGame, result: vResult, teacher: vTeacher,
-    dance: vDance, dancing: vDancing, danced: vDanced };
+    dance: vDance, dancing: vDancing, danced: vDanced, safety: vSafety };
   function render() {
     if (!S.current() && ['home', 'subject', 'game', 'result'].indexOf(st.screen) >= 0) st.screen = 'profiles';
     document.documentElement.lang = S.data.lang;
@@ -396,6 +407,7 @@
     lang: function () { keepName(); S.data.lang = S.data.lang === 'th' ? 'en' : 'th'; S.save(); render(); },
     sound: function () { keepName(); S.data.sound = !S.data.sound; S.save(); render(); },
     pick: function (d) { S.data.current = d.id; S.save(); go('home'); },
+    safety: function (d) { st.safetyBack = d.from; go('safety'); },
     setGrade: function (d) {
       S.current().grade = +d.g; S.save(); render();
       var on = root.querySelector('.grade-row .on'); if (on) on.focus();

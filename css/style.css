@@ -208,3 +208,6 @@ a.card.quest-link { text-decoration: none; align-items: flex-start; text-align: 
 .install p { margin: .3rem 0; }
 
 a.card.safe-link { text-decoration: none; align-items: flex-start; text-align: left; padding: .9rem 1rem; margin: .8rem 0; background: #e7f0fb; border-color: #a9c6ea; box-shadow: 0 3px 0 #a9c6ea; }
+
+.safe-call { margin-top: 1.2rem; font-weight: bold; }
+.safe-call a { color: var(--primary); font-size: 1.2rem; }

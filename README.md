@@ -18,6 +18,8 @@ It needs no internet, no accounts and no installation, and runs on phones, table
 - Rounds of 10 questions, up to 3 stars per level.
 - Open and play: the first visit goes straight to the subjects, with no name or sign-up. The pupil can tap their grade at the top.
 - Many pupils can still share one device: "Add or switch pupil" lets each have their own name, picture and stars.
+- The two protective games (Brave to Tell and My Body Is Mine) are not cards on the home screen. A quiet "Staying safe" link
+  at the bottom of the home screen opens a page listing both, and the "For teachers" page lists them too.
 - Install help: on Android the home screen shows an "Install the app" button; on iPhone and iPad it shows the Safari steps.
   One visit to the main app also downloads the quest game, so both work offline afterwards.
 - Thai / English interface switch on every screen.
